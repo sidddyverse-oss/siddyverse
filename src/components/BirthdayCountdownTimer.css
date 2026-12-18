@@ -1,0 +1,313 @@
+/* ==========================================================================
+   BirthdayCountdownTimer — Espresso Velvet & Gilded Brass Split-Flap Clock
+   ========================================================================== */
+
+.ldr-timer-card {
+  position: relative;
+  background: linear-gradient(155deg, #34231E 0%, #2B1E1A 55%, #1E1411 100%);
+  border: 1.5px solid var(--color-gold-foil);
+  border-radius: 12px;
+  padding: 0.95rem 1.05rem 0.9rem;
+  box-shadow:
+    0 14px 30px rgba(43, 30, 26, 0.22),
+    inset 0 1px 0 rgba(247, 231, 200, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  overflow: hidden;
+}
+
+.ldr-timer-card::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(217, 184, 122, 0.2);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.ldr-timer-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ldr-timer-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.ldr-timer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #E35D6A;
+  box-shadow: 0 0 0 3px rgba(227, 93, 106, 0.24);
+  animation: ldrPulseDot 1.8s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes ldrPulseDot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.84);
+  }
+}
+
+.ldr-timer-kicker {
+  font-family: var(--font-condensed);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-champagne-light);
+}
+
+.ldr-timer-badge {
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background-color: rgba(139, 30, 45, 0.85);
+  border: 1px solid rgba(217, 184, 122, 0.55);
+  font-family: var(--font-condensed);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: var(--color-cream-white);
+}
+
+/* 4 Split-Flap Brass Dials */
+.ldr-timer-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.58rem;
+}
+
+.ldr-dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.ldr-dial__face {
+  position: relative;
+  width: 100%;
+  padding: 0.52rem 0.2rem;
+  border-radius: 8px;
+  background: linear-gradient(
+    180deg,
+    #3D2A24 0%,
+    #2F201B 49%,
+    #231714 51%,
+    #2B1E1A 100%
+  );
+  border: 1px solid rgba(217, 184, 122, 0.45);
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 253, 249, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Classic mechanical split-flap center divider */
+.ldr-dial__crease {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background-color: rgba(15, 9, 7, 0.65);
+  box-shadow: 0 1px 0 rgba(247, 231, 200, 0.08);
+  pointer-events: none;
+}
+
+.ldr-dial__num {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-condensed);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.5rem, 3.8vw, 2.05rem);
+  font-weight: 700;
+  color: var(--color-cream-white);
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  animation: ldrDigitTick 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ldrDigitTick {
+  0% {
+    opacity: 0.72;
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ldr-dial__meter {
+  width: 82%;
+  height: 3px;
+  border-radius: 999px;
+  background-color: rgba(255, 253, 249, 0.12);
+  overflow: hidden;
+}
+
+.ldr-dial__meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #B88A44 0%, #F7E7C8 100%);
+  transition: width 0.55s ease;
+}
+
+.ldr-dial__label {
+  font-family: var(--font-condensed);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-gilded-champagne);
+}
+
+/* Final 24-Hour Midnight Progress Bar */
+.ldr-timer-finalbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ldr-timer-finalbar__meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-condensed);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(247, 231, 200, 0.85);
+}
+
+.ldr-timer-finalbar__track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background-color: rgba(255, 253, 249, 0.14);
+  overflow: hidden;
+}
+
+.ldr-timer-finalbar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8B1E2D 0%, #D9B87A 65%, #FFFDF9 100%);
+  transition: width 0.8s ease;
+}
+
+/* Birthday Day Celebration State */
+.ldr-timer-celebrate {
+  position: relative;
+  z-index: 1;
+  padding: 0.55rem 0.4rem 0.35rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ldr-timer-celebrate__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 4vw, 1.6rem);
+  font-weight: 700;
+  color: var(--color-champagne-light);
+}
+
+.ldr-timer-celebrate__sub {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: rgba(255, 253, 249, 0.88);
+}
+
+.ldr-timer-burst-btn {
+  margin-top: 0.2rem;
+  min-height: 44px;
+  padding: 0.45rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-gilded-champagne);
+  background-color: var(--color-cherry-crimson);
+  color: var(--color-cream-white);
+  font-family: var(--font-condensed);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* Quote Footer */
+.ldr-timer-quote {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(217, 184, 122, 0.22);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.94rem;
+  line-height: 1.42;
+  color: rgba(247, 231, 200, 0.9);
+}
+
+.ldr-timer-quote__song {
+  font-family: var(--font-condensed);
+  font-style: normal;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-gilded-champagne);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ldr-timer-dot,
+  .ldr-dial__num {
+    animation: none;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .ldr-timer-card {
+    padding: 0.85rem 0.8rem 0.8rem;
+    gap: 0.62rem;
+  }
+
+  .ldr-timer-grid {
+    gap: 0.4rem;
+  }
+
+  .ldr-dial__face {
+    padding: 0.46rem 0.15rem;
+  }
+
+  .ldr-dial__num {
+    font-size: clamp(1.38rem, 6.2vw, 1.72rem);
+  }
+
+  .ldr-dial__label {
+    font-size: 0.6rem;
+  }
+}

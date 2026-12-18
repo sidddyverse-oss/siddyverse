@@ -15,9 +15,9 @@ import bestiesMeadow from '../assets/besties-meadow.jpg';
 export const person = {
   name: 'Khushi',
   shortName: 'Khushi',
-  birthday: '18 December',
+  birthday: '19 December',
   birthdayMonth: 12,
-  birthdayDay: 18,
+  birthdayDay: 19,
   photo: khushiPhoto,
   photoAlt: 'A portrait of Khushi smiling in sunglasses and a red shirt',
 };
@@ -60,7 +60,7 @@ export const themeQuotes = {
 
 export const littleLetter = {
   from: 'Siddharth',
-  date: '18 · 12 · 2026',
+  date: '19 · 12 · 2026',
   epigraph: {
     lyric: "What you don't tell no one, you can tell me.",
     song: 'Cherry Blossom',
@@ -145,7 +145,7 @@ export const loveNotes = [
  * ------------------------------------------------------------------------ */
 
 export const home = {
-  editionStamp: 'SIDE A · 18 DECEMBER COLLECTOR EDITION',
+  editionStamp: 'SIDE A · 19 DECEMBER COLLECTOR EDITION',
   heroQuote: {
     lyric: "Seasons may change / But we won't change / Isn't it sweet how we know that already?",
     song: 'Yosemite',
@@ -329,7 +329,7 @@ export const scrapbook = {
   title: 'Our Scrapbook',
   intro:
     'Some friendships feel like a favourite vinyl record — warm, timeless, and worth replaying. Here is a collection of memories, notes, wishes, and keepsakes for your birthday.',
-  footer: 'Pressed with care by Siddharth for his best friend Khushi — 18 December Collector Edition.',
+  footer: 'Pressed with care by Siddharth for his best friend Khushi — 19 December Collector Edition.',
 };
 
 /* ---------------------------------------------------------------------------
@@ -356,9 +356,9 @@ export const goldenTicket = {
   kicker: 'SIDE B · 04 — GOLD FOIL COLLECTOR PASS',
   title: 'Scratch-off birthday voucher',
   subtitle: 'Rub the gilded foil with your cursor or finger to reveal your best-friend pass.',
-  foilTitle: '18 DECEMBER · GILDED FOIL SEAL',
+  foilTitle: '19 DECEMBER · GILDED FOIL SEAL',
   foilHint: 'Drag across foil to scratch · or tap Reveal Pass',
-  passCode: 'PASS NO. 1812-KHUSHI',
+  passCode: 'PASS NO. 1912-KHUSHI',
   passHeading: 'All-Access Best Friend Pass',
   passPerks: [
     'Unlimited zero-judgment rant sessions & hype speeches',
@@ -377,7 +377,7 @@ export const goldenTicket = {
  * ------------------------------------------------------------------------ */
 
 export const keepsakeNotes = {
-  '18 DEC Vinyl Pressing': 'Track 01 on the turntable — pressed specifically to celebrate December 18.',
+  '19 DEC Vinyl Pressing': 'Track 01 on the turntable — pressed specifically to celebrate December 19.',
   'Crimson Rose': 'A classic vintage bloom for a friend who brings grace and warmth everywhere.',
   'Cherry Blossom Sprig': 'Inspired by "Cherry Blossom" — a reminder that you never have to carry heavy weeks alone.',
   'Pressed Botanicals': 'Saved between the pages for calm days, good coffee, and quiet peace of mind.',

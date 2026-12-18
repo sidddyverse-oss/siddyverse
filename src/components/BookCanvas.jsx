@@ -77,7 +77,7 @@ const BookCanvas = ({ active, setActive }) => {
           <div className="card1-front">
             <span className="book-binding-strip" aria-hidden="true" />
             <div className="card1-front__inner">
-              <span className="ldr-track-stamp book-eyebrow">LINEN COLLECTOR EDITION · 18 DEC</span>
+              <span className="ldr-track-stamp book-eyebrow">LINEN COLLECTOR EDITION · 19 DEC</span>
               <h4 className="book-cover-to">{bigLetter.coverTo}</h4>
               <h3 className="book-cover-title">{bigLetter.coverTitle}</h3>
 

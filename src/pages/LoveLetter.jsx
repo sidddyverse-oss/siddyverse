@@ -47,7 +47,7 @@ const PostageStampSvg = () => (
     <rect x="2" y="2" width="64" height="40" rx="2" fill="#FBF6EE" stroke="#946B2D" strokeWidth="1.2" strokeDasharray="3 2" />
     <rect x="6" y="6" width="26" height="32" rx="1.5" fill="#8B1E2D" />
     <text x="19" y="21" textAnchor="middle" fill="#F7E7C8" fontSize="6.5" fontFamily="Antonio, sans-serif" letterSpacing="0.8">
-      18 DEC
+      19 DEC
     </text>
     <text x="19" y="31" textAnchor="middle" fill="#FFFDF9" fontSize="5.5" fontFamily="Cormorant Garamond, serif" fontStyle="italic">
       airmail
@@ -245,7 +245,7 @@ const LoveLetter = () => {
 
           <div className="envelope-flap">
             <div className="envelope-flap-label">
-              <span className="ldr-track-stamp">AIRMAIL · 18 DECEMBER</span>
+              <span className="ldr-track-stamp">AIRMAIL · 19 DECEMBER</span>
               <span className="envelope-flap-title">Five Birthday Postcards</span>
               <span className="envelope-flap-to">For {person.name}</span>
             </div>

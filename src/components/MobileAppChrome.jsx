@@ -67,7 +67,7 @@ export const MobileAppChrome = () => {
           aria-label={`${person.name}'s Birthday Home`}
         >
           <span className="mobile-top-glass__seal" aria-hidden="true">K</span>
-          <span className="mobile-top-glass__date">18 DEC</span>
+          <span className="mobile-top-glass__date">19 DEC</span>
         </Link>
 
         {/* Gold Hairline Reading Progress Bar */}

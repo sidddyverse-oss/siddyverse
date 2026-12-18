@@ -77,7 +77,7 @@ const VinylStickerSvg = () => (
     <circle cx="50" cy="50" r="26" fill="none" stroke="rgba(217,184,122,0.22)" strokeWidth="1" />
     <circle cx="50" cy="50" r="17" fill="#8B1E2D" stroke="#D9B87A" strokeWidth="1.5" />
     <text x="50" y="52" textAnchor="middle" fill="#F7E7C8" fontSize="7.5" fontFamily="Antonio, sans-serif" letterSpacing="1">
-      18 DEC
+      19 DEC
     </text>
   </svg>
 )
@@ -129,7 +129,7 @@ const CoastalStampSvg = () => (
 )
 
 const KEEPSAKE_WALL = [
-  { type: 'svg', render: () => <VinylStickerSvg />, caption: '18 DEC Vinyl Pressing' },
+  { type: 'svg', render: () => <VinylStickerSvg />, caption: '19 DEC Vinyl Pressing' },
   { type: 'img', src: '/stickers/sticker-1.webp', caption: 'Crimson Rose' },
   { type: 'svg', render: () => <CherryBlossomSvg />, caption: 'Cherry Blossom Sprig' },
   { type: 'img', src: '/stickers/sticker-3.webp', caption: 'Pressed Botanicals' },
@@ -218,7 +218,7 @@ const scrollToSnapChild = (container, index) => {
 const Scrapbook = () => {
   const [flippedCards, setFlippedCards] = useState(() => new Set())
   const [lightboxIndex, setLightboxIndex] = useState(null)
-  const [selectedKeepsake, setSelectedKeepsake] = useState('18 DEC Vinyl Pressing')
+  const [selectedKeepsake, setSelectedKeepsake] = useState('19 DEC Vinyl Pressing')
   const [activeSection, setActiveSection] = useState('memories')
   const [mobileMemoryLayout, setMobileMemoryLayout] = useState('filmstrip')
   const [activeMemorySlide, setActiveMemorySlide] = useState(0)
