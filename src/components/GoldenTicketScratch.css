@@ -1,0 +1,179 @@
+/* ==========================================================================
+   GoldenTicketScratch — Interactive Gold-Foil Best-Friend Voucher
+   ========================================================================== */
+
+.gold-ticket-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.gold-ticket-card {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(135deg, #FFFDF9 0%, #FBF4E6 60%, #F5E8D0 100%);
+  border: 1.5px solid var(--color-gold-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-polaroid);
+  overflow: hidden;
+}
+
+.gold-ticket-inner {
+  padding: 1.35rem 1.45rem;
+  border: 1px dashed rgba(148, 107, 45, 0.45);
+  margin: 8px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.gold-ticket-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.gold-ticket-head .ldr-track-stamp {
+  font-size: 0.72rem;
+}
+
+.gold-ticket-badge {
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--color-cherry-crimson);
+  color: var(--color-cream-white);
+  font-family: var(--font-condensed);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+}
+
+.gold-ticket-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3.6vw, 1.7rem);
+  font-weight: 700;
+  color: var(--color-espresso-ink);
+  margin: 0;
+}
+
+.gold-ticket-perks {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: var(--color-espresso-ink);
+}
+
+.gold-ticket-perks li::marker {
+  color: var(--color-cherry-crimson);
+}
+
+.gold-ticket-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(148, 107, 45, 0.28);
+}
+
+.gold-ticket-quote {
+  font-size: 0.98rem;
+  margin: 0;
+}
+
+.gold-ticket-quote .ldr-track-stamp {
+  font-style: normal;
+  font-size: 0.66rem;
+}
+
+.gold-ticket-sig {
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--color-cherry-crimson);
+}
+
+.gold-ticket-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.45s ease;
+}
+
+.gold-ticket-canvas.is-revealed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gold-ticket-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.gold-ticket-btn {
+  min-height: 44px;
+  padding: 0.5rem 1.25rem;
+  border-radius: 999px;
+  background-color: var(--color-coastal-slate);
+  color: var(--color-cream-white);
+  border: 1px solid var(--color-gilded-champagne);
+  font-family: var(--font-condensed);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.gold-ticket-btn--ghost {
+  background-color: var(--color-parchment-soft);
+  color: var(--color-espresso-ink);
+  border-color: var(--color-gold-border);
+}
+
+.gold-ticket-btn:hover,
+.gold-ticket-btn:focus-visible {
+  background-color: var(--color-coastal-mid);
+  color: var(--color-cream-white);
+  transform: translateY(-1px);
+}
+
+@media screen and (max-width: 480px) {
+  .gold-ticket-inner {
+    padding: 1.05rem 1rem;
+    margin: 6px;
+    gap: 0.55rem;
+  }
+
+  .gold-ticket-perks {
+    font-size: 0.85rem;
+    padding-left: 1rem;
+  }
+
+  .gold-ticket-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .gold-ticket-btn {
+    width: 100%;
+    max-width: 280px;
+  }
+}

@@ -1,14 +1,15 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import confetti from 'canvas-confetti'
-import { person, sender } from '../data/siteData'
+import { person, sender, themeQuotes } from '../data/siteData'
+import { fireLanaCelebration } from '../utils/lanaConfetti'
+import { tapHaptic } from '../utils/haptics'
 import './TreasureHunt.css'
 
 const STORAGE_KEY = 'happy-birthday-treasure-hunt-v1'
 const HEARTS = {
-  home: 'You make even an ordinary day feel like a celebration.',
-  notes: 'Having a friend like you is one of life’s sweetest surprises.',
-  scrapbook: 'Here’s to more laughs, little adventures, and memories together.',
+  home: 'Butterfly 1 of 3 — You make even an ordinary afternoon feel like a celebration.',
+  notes: 'Butterfly 2 of 3 — Having a best friend like you is one of life’s rarest gifts.',
+  scrapbook: 'Butterfly 3 of 3 — Here is to more laughs, little adventures, and timeless memories.',
 }
 const TOTAL_HEARTS = Object.keys(HEARTS).length
 const TreasureHuntContext = createContext(null)
@@ -22,13 +23,13 @@ const readFoundHearts = () => {
   }
 }
 
-const HeartIcon = ({ filled = true }) => (
+const ButterflyIcon = ({ filled = true }) => (
   <svg className={filled ? 'is-filled' : ''} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <path
-      d="M20.8 4.9a5.5 5.5 0 0 0-7.8 0L12 6l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.2 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"
+      d="M12 11.2C10.3 7.2 7.1 4.6 4.6 5.4c-2.3.7-2 4.6.1 7.1 1.3 1.5 3.6 2.1 5.4 1.3-1.4 1.5-2 3.8-.8 5.2 1.2 1.3 3.1.4 2.7-2.2-.4 2.6 1.5 3.5 2.7 2.2 1.2-1.4.6-3.7-.8-5.2 1.8.8 4.1.2 5.4-1.3 2.1-2.5 2.4-6.4.1-7.1-2.5-.8-5.7 1.8-7.4 5.8z"
       fill={filled ? 'currentColor' : 'none'}
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="1.5"
       strokeLinejoin="round"
     />
   </svg>
@@ -44,6 +45,7 @@ export const TreasureHuntProvider = ({ children }) => {
 
   const findHeart = (id) => {
     if (!(id in HEARTS) || found.has(id)) return
+    tapHaptic(16)
 
     const next = new Set(found)
     next.add(id)
@@ -52,21 +54,14 @@ export const TreasureHuntProvider = ({ children }) => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]))
     } catch {
-      // The hunt still works for the current visit if storage is unavailable.
+      // Hunt still works in memory if storage is blocked.
     }
 
     window.clearTimeout(toastTimer.current)
     if (next.size === TOTAL_HEARTS) {
       setToast(null)
       setShowReward(true)
-      confetti({
-        particleCount: 100,
-        spread: 82,
-        startVelocity: 36,
-        origin: { y: 0.68 },
-        zIndex: 130,
-        colors: ['#e98a94', '#d9b36c', '#8b0000', '#fff4df'],
-      })
+      fireLanaCelebration({ particleCount: 90, spread: 84, origin: { y: 0.65 } })
     } else {
       setToast({ note: HEARTS[id], count: next.size })
       toastTimer.current = window.setTimeout(() => setToast(null), 3600)
@@ -95,11 +90,11 @@ export const TreasureHeart = ({ id, className = '' }) => {
       className={`treasure-heart ${className}${isFound ? ' is-found' : ''}`}
       type="button"
       onClick={() => findHeart(id)}
-      aria-label={isFound ? 'Heart found' : 'Find a hidden birthday heart'}
+      aria-label={isFound ? 'White butterfly keepsake found' : 'Find a hidden white butterfly keepsake'}
       aria-pressed={isFound}
-      title={isFound ? 'Heart found' : 'A little heart is hiding here'}
+      title={isFound ? 'Keepsake found' : 'A white butterfly is hiding here'}
     >
-      <HeartIcon />
+      <ButterflyIcon />
       {isFound && <span className="treasure-heart__check" aria-hidden="true">✓</span>}
     </button>
   )
@@ -125,62 +120,88 @@ export const TreasureHuntHUD = () => {
 
   return (
     <>
-      <div
-        className={`treasure-progress${complete ? ' is-complete' : ''}`}
-        role="status"
-        aria-live="polite"
-        aria-label={`${found.size} of ${TOTAL_HEARTS} hidden hearts found`}
+      <button
+        type="button"
+        className={`treasure-hud${complete ? ' is-complete' : ''}`}
+        onClick={() => complete && setShowReward(true)}
+        aria-label={
+          complete
+            ? 'All 3 white butterfly keepsakes found. Open keepsake reward.'
+            : `${found.size} of ${TOTAL_HEARTS} white butterfly keepsakes found`
+        }
       >
-        <span className="treasure-progress__hearts" aria-hidden="true">
-          {Array.from({ length: TOTAL_HEARTS }, (_, index) => (
-            <HeartIcon key={index} filled={index < found.size} />
+        <span className="treasure-hud__icons" aria-hidden="true">
+          {Object.keys(HEARTS).map((key) => (
+            <ButterflyIcon key={key} filled={found.has(key)} />
           ))}
         </span>
-        <span>{found.size}/{TOTAL_HEARTS}</span>
-        {complete && (
-          <button
-            className="treasure-progress__reopen"
-            type="button"
-            onClick={() => setShowReward(true)}
-            aria-label="Open your birthday surprise again"
-          >
-            Surprise
-          </button>
-        )}
-      </div>
+        <span className="treasure-hud__count">
+          {found.size}/{TOTAL_HEARTS}
+        </span>
+      </button>
 
       {toast && (
-        <div key={toast.count} className="treasure-toast" role="status" aria-live="polite">
-          <span className="treasure-toast__heart" aria-hidden="true">♥</span>
-          <span>{toast.note}</span>
-          <small>{toast.count} of {TOTAL_HEARTS} hearts found</small>
+        <div className="treasure-toast" role="status" aria-live="polite">
+          <span className="ldr-track-stamp treasure-toast__badge">
+            KEEPSAKE {toast.count} OF {TOTAL_HEARTS}
+          </span>
+          <p>{toast.note}</p>
         </div>
       )}
 
       {showReward && (
-        <div className="treasure-overlay" onClick={() => setShowReward(false)}>
-          <section
-            className="treasure-reward"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="treasure-reward-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <span className="treasure-reward__sparkle" aria-hidden="true">✦ ♥ ✦</span>
-            <p className="treasure-reward__eyebrow">A little birthday surprise</p>
-            <h2 id="treasure-reward-title">You found every heart!</h2>
-            <p className="treasure-reward__message">
-              Happy Birthday, {person.name}! You make life brighter just by being you.
-              Here’s to many more laughs, memories, and adventures together.
+        <div
+          className="treasure-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="treasure-reward-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowReward(false)
+          }}
+        >
+          <div className="treasure-modal">
+            <button
+              type="button"
+              className="treasure-modal__close"
+              onClick={() => setShowReward(false)}
+              aria-label="Close keepsake reward"
+            >
+              ×
+            </button>
+
+            <span className="ldr-track-stamp treasure-modal__kicker">ALL 3 BUTTERFLIES FOUND</span>
+            <h2 id="treasure-reward-title" className="treasure-modal__title">
+              You Found Every Keepsake, {person.name}
+            </h2>
+
+            <blockquote className="treasure-modal__quote">
+              <p className="ldr-epigraph">“{themeQuotes.treasureHunt.lyric}”</p>
+              <cite className="ldr-track-stamp">— {themeQuotes.treasureHunt.song}</cite>
+            </blockquote>
+
+            <p className="treasure-modal__body">
+              Thank you for exploring every corner of your birthday scrapbook. Wishing you a year filled with calm skies, big laughs, and every good thing ahead.
             </p>
-            <p className="treasure-reward__signature">With love, {sender.name}</p>
-            <div className="treasure-reward__actions">
-              <Link to="/love-letter" onClick={() => setShowReward(false)}>
-                Read your letter
+
+            <p className="treasure-modal__sig">— {sender.signature}</p>
+
+            <div className="treasure-modal__actions">
+              <Link
+                to="/scrapbook"
+                className="treasure-modal__btn"
+                onClick={() => setShowReward(false)}
+              >
+                Visit Scrapbook
               </Link>
-              <button type="button" onClick={() => setShowReward(false)}>Keep exploring</button>
+              <button
+                type="button"
+                className="treasure-modal__btn treasure-modal__btn--ghost"
+                onClick={() => setShowReward(false)}
+              >
+                Close
+              </button>
             </div>
-          </section>
+          </div>
         </div>
       )}
     </>

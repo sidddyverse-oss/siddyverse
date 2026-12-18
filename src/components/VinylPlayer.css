@@ -1,0 +1,259 @@
+/* ==========================================================================
+   VinylPlayer — Persistent Vintage Turntable & Music-Box HUD
+   ========================================================================== */
+
+.vinyl-hud {
+  position: fixed;
+  z-index: 46;
+}
+
+.vinyl-hud--top-right {
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+}
+
+.vinyl-hud--bottom-left {
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 60px);
+  left: max(12px, env(safe-area-inset-left));
+}
+
+.vinyl-hud__bar {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background-color: var(--color-espresso-ink);
+  border: 1px solid var(--color-gilded-champagne);
+  box-shadow: 0 8px 20px rgba(43, 30, 26, 0.24);
+  overflow: hidden;
+}
+
+.vinyl-hud__play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem 0.35rem 0.55rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-cream-white);
+  cursor: pointer;
+  font-family: var(--font-condensed);
+  font-size: 0.78rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease;
+}
+
+.vinyl-hud__play.is-playing {
+  background-color: rgba(139, 30, 45, 0.72);
+}
+
+.vinyl-hud__play:hover,
+.vinyl-hud__play:focus-visible {
+  background-color: var(--color-cherry-crimson);
+  outline: none;
+}
+
+.vinyl-hud__disc {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #8B1E2D 0%,
+    #8B1E2D 32%,
+    #D9B87A 35%,
+    #1B1310 38%,
+    #2E201C 68%,
+    #140E0C 100%
+  );
+  border: 1px solid rgba(217, 184, 122, 0.65);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vinyl-hud__disc.is-spinning {
+  animation: vinylHudSpin 3.6s linear infinite;
+}
+
+@keyframes vinylHudSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.vinyl-hud__disc-core {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--color-cream-white);
+}
+
+.vinyl-hud__label {
+  max-width: 132px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vinyl-hud__menu-btn {
+  min-width: 38px;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 0;
+  border-left: 1px solid rgba(217, 184, 122, 0.32);
+  background-color: rgba(255, 253, 249, 0.06);
+  color: var(--color-champagne-light);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.vinyl-hud__menu-btn:hover,
+.vinyl-hud__menu-btn:focus-visible {
+  background-color: var(--color-coastal-slate);
+  outline: none;
+}
+
+/* Track Selector Popover */
+.vinyl-hud__popover {
+  position: absolute;
+  width: min(272px, calc(100vw - 24px));
+  background-color: var(--color-cream-white);
+  border: 1.5px solid var(--color-gold-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-vinyl);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.vinyl-hud--top-right .vinyl-hud__popover {
+  top: calc(100% + 8px);
+  right: 0;
+}
+
+.vinyl-hud--bottom-left .vinyl-hud__popover {
+  bottom: calc(100% + 8px);
+  left: 0;
+}
+
+.vinyl-hud__pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid rgba(148, 107, 45, 0.28);
+}
+
+.vinyl-hud__pop-head .ldr-track-stamp {
+  font-size: 0.68rem;
+}
+
+.vinyl-hud__crackle-btn {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-gold-border);
+  background-color: var(--color-parchment-soft);
+  color: var(--color-espresso-ink);
+  font-family: var(--font-condensed);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.vinyl-hud__tracklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.vinyl-hud__track {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 107, 45, 0.32);
+  background-color: var(--color-parchment-base);
+  color: var(--color-espresso-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.vinyl-hud__track:hover,
+.vinyl-hud__track:focus-visible {
+  background-color: var(--color-rose-blush);
+  border-color: var(--color-cherry-crimson);
+}
+
+.vinyl-hud__track.is-active {
+  background-color: var(--color-cherry-crimson);
+  border-color: var(--color-cherry-crimson);
+  color: var(--color-cream-white);
+}
+
+.vinyl-hud__track-code {
+  font-family: var(--font-condensed);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+}
+
+.vinyl-hud__track-name {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.vinyl-hud__track-state {
+  font-size: 0.72rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vinyl-hud__disc.is-spinning {
+    animation: none;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  /* Lock VinylPlayer inside the unified frosted mobile top header on ALL routes */
+  .vinyl-hud,
+  .vinyl-hud--top-right,
+  .vinyl-hud--bottom-left {
+    top: calc(env(safe-area-inset-top) + 8px);
+    right: max(10px, env(safe-area-inset-right));
+    bottom: auto;
+    left: auto;
+    z-index: 48;
+  }
+
+  .vinyl-hud--bottom-left .vinyl-hud__popover {
+    top: calc(100% + 8px);
+    right: 0;
+    bottom: auto;
+    left: auto;
+  }
+
+  .vinyl-hud__play {
+    min-height: 40px;
+    padding: 0.25rem 0.5rem;
+  }
+
+  .vinyl-hud__menu-btn {
+    min-width: 36px;
+    min-height: 40px;
+    padding: 0 0.5rem;
+  }
+
+  .vinyl-hud__label {
+    display: none;
+  }
+}

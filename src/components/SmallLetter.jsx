@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { littleLetter, person } from '../data/siteData'
 import '../SmallLetter.css'
 
-// Must match the close animation duration in SmallLetter.css.
-const CLOSE_ANIMATION_MS = 420
+const CLOSE_ANIMATION_MS = 320
 
 const SmallLetter = () => {
   const [isOpen, setIsOpen] = useState(false)
@@ -19,7 +18,6 @@ const SmallLetter = () => {
 
   const closeLetter = useCallback(() => {
     if (!isOpen) return
-
     window.clearTimeout(closeTimer.current)
     setIsOpen(false)
     setIsClosing(true)
@@ -27,11 +25,8 @@ const SmallLetter = () => {
   }, [isOpen])
 
   const toggleLetter = () => {
-    if (isOpen) {
-      closeLetter()
-    } else {
-      openLetter()
-    }
+    if (isOpen) closeLetter()
+    else openLetter()
   }
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), [])
@@ -43,8 +38,6 @@ const SmallLetter = () => {
       if (event.key === 'Escape') closeLetter()
     }
 
-    // Tapping/clicking anywhere outside the letter closes it — no need to find
-    // the tiny × button, which is especially handy on phones.
     const handleOutsidePress = (event) => {
       if (letterRef.current && !letterRef.current.contains(event.target)) {
         closeLetter()
@@ -60,54 +53,44 @@ const SmallLetter = () => {
   }, [isOpen, closeLetter])
 
   const stateClass = isOpen
-    ? 'small-rajib-letter--open'
+    ? 'small-note-letter--open'
     : isClosing
-      ? 'small-rajib-letter--close'
+      ? 'small-note-letter--close'
       : ''
 
   return (
-    <div ref={letterRef} className={`small-rajib-letter ${stateClass}`.trim()}>
+    <div ref={letterRef} className={`small-note-letter ${stateClass}`.trim()}>
       <button
         type="button"
-        className="small-rajib-envelope"
+        className="small-note-envelope"
         onClick={toggleLetter}
         aria-expanded={isOpen}
-        aria-controls="small-rajib-paper"
+        aria-controls="small-note-paper"
         aria-label={isOpen ? `Close the little letter for ${person.name}` : `Open the little letter for ${person.name}`}
       >
-        <span className="small-rajib-flap" aria-hidden="true"></span>
+        <span className="small-note-flap" aria-hidden="true"></span>
 
-        <span className="small-rajib-envelope-body" aria-hidden="true">
-          <span className="small-rajib-postmark">
-            <span className="small-rajib-postmark-ring"></span>
-            <small>bestie mail</small>
-          </span>
-
-          <span className="small-rajib-stamp">
-            <img src={littleLetter.stamp} alt="" />
-            <span>BDAY</span>
-          </span>
-
-          <span className="small-rajib-address">
-            <span className="small-rajib-address-to">To</span>
+        <span className="small-note-envelope-body" aria-hidden="true">
+          <span className="small-note-address">
+            <span className="small-note-address-to">TO</span>
             <strong>{person.name}</strong>
           </span>
         </span>
 
-        <span className="small-rajib-wax" aria-hidden="true">{person.name.charAt(0)}</span>
+        <span className="small-note-wax" aria-hidden="true">
+          {person.name.charAt(0)}
+        </span>
       </button>
 
       <article
-        className="small-rajib-paper"
-        id="small-rajib-paper"
+        className="small-note-paper"
+        id="small-note-paper"
         aria-hidden={!isOpen}
       >
-        <span className="small-rajib-paper-texture" aria-hidden="true"></span>
-
         {isOpen && (
           <button
             type="button"
-            className="small-rajib-paper-close"
+            className="small-note-paper-close"
             onClick={closeLetter}
             aria-label={`Close the little letter for ${person.name}`}
           >
@@ -115,15 +98,22 @@ const SmallLetter = () => {
           </button>
         )}
 
-        <div className="small-rajib-paper-content">
-          <p className="small-rajib-greeting">{littleLetter.greeting}</p>
+        <div className="small-note-paper-content">
+          {littleLetter.epigraph && (
+            <blockquote className="small-epigraph">
+              <p className="ldr-epigraph">“{littleLetter.epigraph.lyric}”</p>
+              <cite className="ldr-track-stamp">— {littleLetter.epigraph.song}</cite>
+            </blockquote>
+          )}
+
+          <p className="small-note-greeting">{littleLetter.greeting}</p>
 
           {littleLetter.paragraphs.map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}
 
-          <p className="small-rajib-closing">{littleLetter.closing}</p>
-          <p className="small-rajib-signature">{littleLetter.signature}</p>
+          <p className="small-note-closing">{littleLetter.closing}</p>
+          <p className="small-note-signature">{littleLetter.signature}</p>
         </div>
       </article>
     </div>

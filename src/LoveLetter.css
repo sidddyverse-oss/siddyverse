@@ -1,655 +1,671 @@
-@import url("https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap");
+/* ==========================================================================
+   LoveLetter — 1960s California Airmail Envelope & Multi-Card Draggable Desk
+   ========================================================================== */
 
-:root {
-    --envelope-x: 300px;
-    --envelope-y: 200px;
-    --envelope-bg: Moccasin;
-    --envelope-shadow: Peru;
-    --letter-x: 250px;
-    --letter-y: calc(250px - 1rem - 10px);
-    --letter-bg: AntiqueWhite;
-    --letter-shadow: BurlyWood;
-    --letter-text: #180d07;
-    --letter-font: "Sriracha", cursive;
-    --letter-button-text: darkred;
-    --heart-bg: #8b0000;
-    --heart-text: white;
-}
-
-@media (min-width: 650px) {
-    :root {
-        --envelope-x: 600px;
-        --envelope-y: 400px;
-        --letter-x: 500px;
-        --letter-y: calc(400px - 1rem - 10px);
-    }
-
-
-}
-
-/* Keep this route locked to the visible viewport. 100vh includes mobile
-   browser chrome, which made dragging a note push the page down. */
-main.munna {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100dvh;
-    min-height: 100dvh;
-    overflow: hidden;
-    overscroll-behavior: none;
+main.munna.ldr-notes-page {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--color-parchment-base);
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(230, 238, 242, 0.72) 0%, transparent 50%),
+    radial-gradient(circle at 82% 82%, rgba(246, 231, 228, 0.76) 0%, transparent 52%),
+    linear-gradient(180deg, #FBF6EE 0%, #F2E7D5 100%);
 }
 
 body:has(main.munna) {
-    overflow: hidden;
-    overscroll-behavior: none;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
-.snowflake {
-    color: #fff;
-    font-size: 1em;
-    font-family: Arial;
-    text-shadow: 0 0 1px #000;
-}
-
-@-webkit-keyframes snowflakes-fall {
-    0% {
-        top: -10%
-    }
-
-    100% {
-        top: 100%
-    }
-}
-
-@-webkit-keyframes snowflakes-shake {
-    0% {
-        -webkit-transform: translateX(0px);
-        transform: translateX(0px)
-    }
-
-    50% {
-        -webkit-transform: translateX(80px);
-        transform: translateX(80px)
-    }
-
-    100% {
-        -webkit-transform: translateX(0px);
-        transform: translateX(0px)
-    }
-}
-
-@keyframes snowflakes-fall {
-    0% {
-        top: -10%
-    }
-
-    100% {
-        top: 100%
-    }
-}
-
-@keyframes snowflakes-shake {
-    0% {
-        transform: translateX(0px)
-    }
-
-    50% {
-        transform: translateX(80px)
-    }
-
-    100% {
-        transform: translateX(0px)
-    }
-}
-
-.snowflake {
-    position: fixed;
-    top: -10%;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-    cursor: default;
-    -webkit-animation-name: snowflakes-fall, snowflakes-shake;
-    -webkit-animation-duration: 10s, 3s;
-    -webkit-animation-timing-function: linear, ease-in-out;
-    -webkit-animation-iteration-count: infinite, infinite;
-    -webkit-animation-play-state: running, running;
-    animation-name: snowflakes-fall, snowflakes-shake;
-    animation-duration: 10s, 3s;
-    animation-timing-function: linear, ease-in-out;
-    animation-iteration-count: infinite, infinite;
-    animation-play-state: running, running
-}
-
-.snowflake:nth-of-type(0) {
-    left: 1%;
-    -webkit-animation-delay: 0s, 0s;
-    animation-delay: 0s, 0s
-}
-
-.snowflake:nth-of-type(1) {
-    left: 10%;
-    -webkit-animation-delay: 1s, 1s;
-    animation-delay: 1s, 1s
-}
-
-.snowflake:nth-of-type(2) {
-    left: 20%;
-    -webkit-animation-delay: 6s, .5s;
-    animation-delay: 6s, .5s
-}
-
-.snowflake:nth-of-type(3) {
-    left: 30%;
-    -webkit-animation-delay: 4s, 2s;
-    animation-delay: 4s, 2s
-}
-
-.snowflake:nth-of-type(4) {
-    left: 40%;
-    -webkit-animation-delay: 2s, 2s;
-    animation-delay: 2s, 2s
-}
-
-.snowflake:nth-of-type(5) {
-    left: 50%;
-    -webkit-animation-delay: 8s, 3s;
-    animation-delay: 8s, 3s
-}
-
-.snowflake:nth-of-type(6) {
-    left: 60%;
-    -webkit-animation-delay: 6s, 2s;
-    animation-delay: 6s, 2s
-}
-
-.snowflake:nth-of-type(7) {
-    left: 70%;
-    -webkit-animation-delay: 2.5s, 1s;
-    animation-delay: 2.5s, 1s;
-}
-
-.snowflake:nth-of-type(8) {
-    left: 80%;
-    -webkit-animation-delay: 1s, 0s;
-    animation-delay: 1s, 0s
-}
-
-.snowflake:nth-of-type(9) {
-    left: 90%;
-    -webkit-animation-delay: 3s, 1.5s;
-    animation-delay: 3s, 1.5s;
-}
-
-.cssletter {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    user-select: none;
-    -webkit-user-select: none;
-    overflow: hidden;
-}
-
-/* Notes stay out of sight until the envelope is actually opened. */
-.letters .letter {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 0.35s ease, visibility 0.35s ease;
-}
-
-.envelope.active ~ .letters .letter {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-}
-
-.envelope {
-    position: relative;
-    width: var(--envelope-x);
-    height: var(--envelope-y);
-    background: var(--envelope-bg);
-}
-
-.envelope::before {
-    content: "˚ʚ❤︎ɞ˚";
-    font-size: 5rem;
-    color: white;
-    position: absolute;
-    left: 50%;
-    top: 30%;
-    transform: translate(-50%, -50%);
-    mix-blend-mode: soft-light;
-}
-
-.envelope-flap {
-    width: 100%;
-    height: 71%;
-    position: absolute;
-    top: 0;
-    z-index: 3;
-    overflow: hidden;
-    transition: 0.6s linear all;
-    transform-origin: top;
-    pointer-events: all;
-}
-
-.envelope-folds {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    z-index: 2;
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-}
-
-.envelope-flap::before,
-.envelope-left::before,
-.envelope-right::before,
-.envelope-bottom::before {
-    content: "";
-    transform: rotate(45deg);
-    background: var(--envelope-bg);
-    box-shadow: 0 0 30px -5px var(--envelope-shadow);
-    width: 100%;
-    aspect-ratio: 1;
-    display: block;
-    position: absolute;
-    top: 60%;
-}
-
-.envelope-flap::before {
-    border-radius: 5rem;
-    bottom: 30px;
-    border-radius: 5rem;
-    top: auto;
-}
-
-@media (min-width: 650px) {
-    .envelope-flap::before {
-        bottom: 100px;
-    }
-}
-
-.envelope-left::before {
-    top: 10%;
-    left: -65%;
-}
-
-.envelope-right::before {
-    top: 10%;
-    right: -65%;
-}
-
-.envelope-bottom::before {
-    top: 60%;
-    border-radius: 5rem;
-}
-
-.heart {
-    z-index: 4;
-    position: relative;
-    box-shadow: none;
-    border: none;
-    width: 70px;
-    aspect-ratio: 1;
-    background: radial-gradient(circle at 60% 65%, var(--heart-bg) 64%, #0000 65%) top left/50% 50%,
-        radial-gradient(circle at 40% 65%, var(--heart-bg) 64%, #0000 65%) top right/50% 50%,
-        conic-gradient(from -45deg at 50% 85.5%, var(--heart-bg) 90deg, #0000 0) bottom/100% 50%;
-    background-repeat: no-repeat;
-    left: 50%;
-    top: 70%;
-    transform: translate(-50%, -50%);
-    cursor: pointer;
-}
-
-@media (min-width: 650px) {
-    .heart {
-        width: 150px;
-    }
-}
-
-.heart::before {
-    content: "";
-    display: block;
-    position: absolute;
-    width: 70px;
-    aspect-ratio: 1;
-    background: radial-gradient(circle at 60% 65%, #ffffff26 64%, #0000 65%) top left/50% 50%,
-        radial-gradient(circle at 40% 65%, #ffffff26 64%, #0000 65%) top right/50% 50%,
-        conic-gradient(from -45deg at 50% 85.5%, #ffffff26 90deg, #0000 0) bottom/100% 50%;
-    background-repeat: no-repeat;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%) scale(0);
-    transition: 0.3s ease all;
-    z-index: -1;
-}
-
-@media (min-width: 650px) {
-    .heart::before {
-        width: 150px;
-    }
-}
-
-.heart:hover,
-.heart:active,
-.heart:focus {
-    transform: translate(-50%, -50%);
-    background-color: transparent;
-    color: var(--heart-text);
-}
-
-.heart:hover::before,
-.heart:active::before,
-.heart:focus::before {
-    transform: translate(-50%, -50%) scale(0.8);
-}
-
-.heart-text {
-    transform: translateY(-10px);
-    display: block;
-    color: var(--heart-text);
-    font-size: 1.5rem;
-    font-family: var(--letter-font);
-}
-
-.envelope.active * {
-    pointer-events: none;
-}
-
-.envelope.active .envelope-flap {
-    transform: rotateX(-180deg) translateY(0);
-    perspective: 10px;
-}
-
-.envelope.active .envelope-flap-label {
-    opacity: 0;
-    transition: opacity 0.2s ease;
-}
-
-.envelope.active .envelope-flap::before {
-    box-shadow: inset 0 0 30px -5px var(--envelope-shadow);
-}
-
-.envelope.active .heart {
-    display: none;
-}
-
-/* Top bar navigation on /love-letter */
+/* Top Bar Navigation — Zero Collision with Center TreasureHuntHUD down to 320px */
 .love-top-bar {
-    position: fixed;
-    top: max(12px, env(safe-area-inset-top));
-    left: 12px;
-    right: 12px;
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    pointer-events: none;
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
 }
 
 .love-nav-pill {
-    pointer-events: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-height: 44px;
-    padding: 0.5rem 1rem;
-    border-radius: 999px;
-    background: rgba(255, 248, 240, 0.92);
-    color: #3b1c1c;
-    border: 1.5px solid #3b1c1c;
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
-    font-family: "Sriracha", cursive;
-    font-size: 0.9rem;
-    text-decoration: none;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  background-color: var(--color-coastal-slate);
+  color: var(--color-cream-white);
+  border: 1px solid var(--color-gilded-champagne);
+  box-shadow: 0 6px 16px rgba(43, 30, 26, 0.18);
+  font-family: var(--font-condensed);
+  font-size: 0.84rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-/* Bottom controls for mobile & keyboard note browsing */
-.love-controls {
-    position: fixed;
-    bottom: max(18px, env(safe-area-inset-bottom));
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 40;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.4rem 0.65rem;
-    border-radius: 999px;
-    background: rgba(40, 6, 10, 0.78);
-    border: 1px solid rgba(255, 235, 215, 0.3);
-    backdrop-filter: blur(8px);
+.love-nav-pill:hover,
+.love-nav-pill:focus-visible {
+  background-color: var(--color-coastal-mid);
+  transform: translateY(-1px);
+  outline: 2px solid var(--color-espresso-ink);
+  outline-offset: 2px;
 }
 
-.love-ctrl-btn {
-    min-height: 44px;
-    padding: 0.35rem 0.95rem;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 235, 215, 0.4);
-    background: AntiqueWhite;
-    color: #5c0a0a;
-    font-family: "Sriracha", cursive;
-    font-size: 0.88rem;
-    cursor: pointer;
+.cssletter {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: 4.5rem 1rem 5.5rem;
 }
 
-.love-ctrl-count {
-    color: AntiqueWhite;
-    font-family: "Sriracha", cursive;
-    font-size: 0.88rem;
-    min-width: 44px;
-    text-align: center;
+/* Vintage 1960s California Airmail Parchment Envelope */
+.envelope {
+  position: relative;
+  width: min(490px, calc(100vw - 28px));
+  aspect-ratio: 3 / 2.05;
+  background-color: #EADBC5;
+  border: 1.5px solid var(--color-gold-border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-vinyl);
+  perspective: 1200px;
+  transition: opacity 0.5s ease 0.18s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+
+/* Once opened, envelope settles softly beneath the postcard desk */
+.envelope.active {
+  opacity: 0.15;
+  transform: translateY(26px) scale(0.9);
+  pointer-events: none;
+}
+
+.envelope-airmail-trim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7px;
+  z-index: 4;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -45deg,
+    #8B1E2D 0 10px,
+    #FFFDF9 10px 18px,
+    #2C4A5E 18px 28px,
+    #FFFDF9 28px 36px
+  );
+  opacity: 0.85;
+}
+
+.envelope-airmail-trim--top {
+  top: 0;
+  border-radius: 9px 9px 0 0;
+}
+
+.envelope-airmail-trim--bottom {
+  bottom: 0;
+  border-radius: 0 0 9px 9px;
+}
+
+.envelope-folds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.envelope-left,
+.envelope-right,
+.envelope-bottom {
+  position: absolute;
+  inset: 0;
+}
+
+.envelope-left {
+  background: linear-gradient(135deg, #F6EDE0 0%, #E6D5BC 100%);
+  clip-path: polygon(0 0, 52% 52%, 0 100%);
+  filter: drop-shadow(2px 0 4px rgba(43, 30, 26, 0.12));
+}
+
+.envelope-right {
+  background: linear-gradient(225deg, #F6EDE0 0%, #E6D5BC 100%);
+  clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+  filter: drop-shadow(-2px 0 4px rgba(43, 30, 26, 0.12));
+}
+
+.envelope-bottom {
+  background: linear-gradient(0deg, #E2CFAF 0%, #F5ECDD 100%);
+  clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+  filter: drop-shadow(0 -3px 6px rgba(43, 30, 26, 0.15));
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 62%;
+  z-index: 3;
+  transform-origin: top center;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  background: linear-gradient(180deg, #FAF3E8 0%, #E8D7BE 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-top-left-radius: 9px;
+  border-top-right-radius: 9px;
+  filter: drop-shadow(0 5px 10px rgba(43, 30, 26, 0.18));
+}
+
+.envelope-flap-label {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+  text-align: center;
+  transition: opacity 0.22s ease;
+}
+
+.envelope-flap-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.08rem, 3.5vw, 1.5rem);
+  font-weight: 700;
+  color: var(--color-espresso-ink);
+  white-space: nowrap;
+}
+
+.envelope-flap-to {
+  font-family: var(--font-script);
+  font-size: clamp(1.55rem, 4.5vw, 2.15rem);
+  color: var(--color-cherry-crimson);
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.envelope.active .envelope-flap {
+  transform: rotateX(-165deg);
+}
+
+.envelope.active .envelope-flap-label {
+  opacity: 0;
+}
+
+/* 3D Embossed Crimson Wax Seal Button */
+.ldr-envelope-seal {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  transition: transform 0.22s ease;
+}
+
+.ldr-envelope-seal:hover,
+.ldr-envelope-seal:focus-visible {
+  transform: translate(-50%, -50%) scale(1.06);
+  outline: 2.5px solid var(--color-espresso-ink);
+  outline-offset: 6px;
+  border-radius: 16px;
+}
+
+.ldr-seal-medallion {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 8px 16px rgba(43, 30, 26, 0.32));
+}
+
+.ldr-seal-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ldr-seal-monogram {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-script);
+  font-size: 2.15rem;
+  color: var(--color-cream-white);
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.ldr-seal-cue {
+  padding: 0.26rem 0.78rem;
+  border-radius: 999px;
+  background-color: var(--color-cream-white);
+  border: 1px solid var(--color-gold-border);
+  box-shadow: 0 4px 10px rgba(43, 30, 26, 0.14);
+  font-family: var(--font-condensed);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-cherry-crimson);
+  white-space: nowrap;
+}
+
+.envelope.active .ldr-envelope-seal {
+  display: none;
+}
+
+/* All 5 Annotated Vintage Postcards — Every Card Draggable on the Desk */
+.letters .letter {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.envelope.active ~ .letters .letter {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(calc(-50% + var(--card-x, 0px)), calc(-50% + var(--card-y, 0px)))
+    rotate(var(--card-rot, 0deg));
+}
+
+.envelope.active ~ .letters .letter.is-stacked-note {
+  box-shadow: 0 10px 24px rgba(43, 30, 26, 0.16), 0 2px 6px rgba(43, 30, 26, 0.08);
+}
+
+.envelope.active ~ .letters .letter.is-active-note {
+  border-color: var(--color-cherry-crimson);
+  box-shadow: 0 22px 50px rgba(43, 30, 26, 0.28), 0 6px 14px rgba(43, 30, 26, 0.14);
 }
 
 .letter {
-    box-sizing: border-box;
-    font-family: var(--letter-font);
-    font-size: 1.02rem;
-    line-height: 1.5;
-    background-color: var(--letter-bg);
-    color: var(--letter-text);
-    width: min(330px, calc(100vw - 28px));
-    max-height: min(320px, 52dvh);
-    min-height: 200px;
-    user-select: none;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38), inset 0 0 20px -5px var(--letter-shadow);
-    border-radius: 8px;
-    padding: 2.75rem 1.25rem 1.25rem;
-    margin: 0;
-    cursor: grab;
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -52%);
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    text-align: center;
-    border: 0;
-    touch-action: pan-y;
-    -webkit-touch-callout: none;
-    will-change: left, top;
-    z-index: 20;
+  position: fixed;
+  top: 49%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(455px, calc(100vw - 28px));
+  max-height: calc(100dvh - 148px);
+  overflow-y: auto;
+  background-color: var(--color-cream-white);
+  background-image: linear-gradient(180deg, #FFFDF9 0%, #FAF3E6 100%);
+  border: 1.5px solid var(--color-gold-border);
+  border-radius: 10px;
+  padding: 1.05rem 1.25rem 1.15rem;
+  margin: 0;
+  cursor: grab;
+  /* touch-action: none guarantees smooth pointermove dragging vertically & horizontally */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  text-align: left;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    opacity 0.3s ease,
+    visibility 0.3s ease;
 }
 
-.letter.is-stacked-note {
-    opacity: 0.88;
-    pointer-events: auto;
-    visibility: visible;
-    transform: translate(calc(-50% + var(--scatter-x)), calc(-52% + var(--scatter-y))) rotate(var(--scatter-rotate));
+.letter * {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.letter.is-active-note {
-    transform: translate(calc(-50% + var(--scatter-x)), calc(-52% + var(--scatter-y))) rotate(0deg);
-    box-shadow: 0 20px 46px rgba(0, 0, 0, 0.46), inset 0 0 20px -5px var(--letter-shadow);
+.letter.is-dragging {
+  cursor: grabbing !important;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease !important;
+  box-shadow: 0 28px 60px rgba(43, 30, 26, 0.34), 0 8px 18px rgba(43, 30, 26, 0.16) !important;
 }
 
-.envelope:not(.active) ~ .letters .letter {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
+.letter:focus-visible {
+  outline: 2.5px solid var(--color-espresso-ink);
+  outline-offset: 3px;
 }
 
-.letter:active {
-    cursor: grabbing;
+.postcard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px dashed rgba(148, 107, 45, 0.42);
+  padding-bottom: 0.5rem;
 }
 
-.letter.center {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
+.postcard-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
 }
 
-.letter cite {
-    font-size: 1.12rem;
-    font-style: normal;
-    color: #6b2222;
-    margin-top: 0.85rem;
+.postcard-track {
+  font-size: 0.84rem;
 }
 
-.letter cite::before {
-    content: none;
+.postcard-sub {
+  font-family: var(--font-condensed);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  color: var(--color-sepia-muted);
 }
 
-@media (min-width: 650px) {
-    .letter {
-        width: min(460px, calc(100vw - 64px));
-        max-height: min(360px, 58dvh);
-        font-size: 1.25rem;
-        line-height: 1.55;
-        padding: 3rem 1.75rem 1.5rem;
-    }
+.postcard-header__right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.postcard-stamp-svg {
+  width: 58px;
+  height: 38px;
+  flex-shrink: 0;
+  pointer-events: none;
 }
 
 .closeLetter {
-    position: absolute;
-    top: 8px;
-    right: 10px;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: rgba(139, 0, 0, 0.08);
-    color: var(--letter-button-text);
-    font-family: system-ui, sans-serif;
-    font-size: 1.35rem;
-    line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
-    border: 1px solid rgba(139, 0, 0, 0.22);
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--color-gold-border);
+  background-color: var(--color-parchment-soft);
+  color: var(--color-espresso-ink);
+  font-size: 1.35rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .closeLetter:hover,
 .closeLetter:focus-visible {
-    background-color: rgba(139, 0, 0, 0.16);
+  background-color: var(--color-cherry-crimson);
+  color: var(--color-cream-white);
+  outline: 2px solid var(--color-espresso-ink);
+  outline-offset: 2px;
 }
 
-@media screen and (max-width: 658px) {
-    main.munna {
-        height: 100dvh;
-        min-height: 100svh;
-        padding-top: env(safe-area-inset-top);
-    }
-
-    .love-top-bar {
-        top: max(8px, env(safe-area-inset-top));
-        left: max(10px, env(safe-area-inset-left));
-        right: max(10px, env(safe-area-inset-right));
-    }
-
-    .love-nav-pill {
-        min-height: 44px;
-        padding-inline: 0.85rem;
-        font-size: 0.86rem;
-    }
-
-    .love-controls {
-        bottom: max(10px, env(safe-area-inset-bottom));
-        gap: 0.45rem;
-        padding: 0.35rem 0.5rem;
-    }
-
-    .love-ctrl-btn {
-        min-width: 48px;
-        padding-inline: 0.75rem;
-    }
-
-    .letter {
-        width: min(330px, calc(100vw - 32px));
-        max-height: min(320px, 48dvh);
-        min-height: min(200px, 32dvh);
-        padding: 2.6rem 1rem 1rem;
-        font-size: clamp(0.92rem, 4vw, 1.02rem);
-    }
-
-    .envelope::before {
-        content: "˚ʚ❤︎ɞ˚";
-        font-size: 50px;
-        color: white;
-        position: absolute;
-        left: 50%;
-        top: 20%;
-        transform: translate(-50%, -50%);
-        mix-blend-mode: soft-light;
-    }
-
-    .envelope-flap {
-        width: 100%;
-        height: 71%;
-        position: absolute;
-        top: 0;
-        z-index: 3;
-        overflow: hidden;
-        transition: 0.6s linear all;
-        transform-origin: top;
-        pointer-events: all;
-    }
-
-    .envelope-folds {
-        height: 130%;
-    }
+.postcard-lyric-block {
+  background-color: var(--color-rose-blush);
+  border-left: 3px solid var(--color-cherry-crimson);
+  border-radius: 0 6px 6px 0;
+  padding: 0.58rem 0.85rem;
 }
 
-
-
-
-.box {
-    height: 90%;
-    max-height: 400px;
+.postcard-lyric {
+  font-size: 1.04rem;
+  margin: 0 0 0.18rem;
 }
 
-.heartBeating {
-    animation: heartbeat 3s infinite;
-    transform-origin: center;
+.postcard-song {
+  display: block;
+  font-size: 0.7rem;
 }
 
-@keyframes heartbeat {
+.postcard-body {
+  font-family: var(--font-hand);
+  font-size: clamp(1.34rem, 3.8vw, 1.58rem);
+  line-height: 1.35;
+  color: var(--color-espresso-ink);
+  margin: 0;
+}
 
-    0%,
-    100% {
-        transform: scale(1);
-    }
+.postcard-footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid rgba(148, 107, 45, 0.2);
+}
 
-    25% {
-        transform: scale(1.1);
-    }
+.postcard-drag-hint {
+  font-size: 0.64rem;
+  opacity: 0.78;
+}
 
-    50% {
-        transform: scale(0.95);
-    }
+.postcard-cite {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--color-cherry-crimson);
+}
 
-    75% {
-        transform: scale(1.1);
-    }
+/* Empty State After Dismissing All 5 Postcards */
+.postcard-empty-card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 30;
+  width: min(390px, calc(100vw - 28px));
+  background-color: var(--color-cream-white);
+  border: 1.5px solid var(--color-gold-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-vinyl);
+  padding: 1.6rem 1.4rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.postcard-empty-card p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--color-sepia-muted);
+}
+
+.postcard-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+
+/* Bottom Prev/Next Control Bar — sits above dragged cards */
+.love-controls {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 42;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--color-parchment-soft);
+  border: 1px solid var(--color-gold-border);
+  box-shadow: var(--shadow-polaroid);
+  max-width: calc(100vw - 20px);
+}
+
+.love-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-coastal-slate);
+  background-color: var(--color-coastal-slate);
+  color: var(--color-cream-white);
+  font-family: var(--font-condensed);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.love-ctrl-btn--crimson {
+  background-color: var(--color-cherry-crimson);
+  border-color: var(--color-cherry-crimson);
+}
+
+.love-ctrl-btn:hover,
+.love-ctrl-btn:focus-visible {
+  background-color: var(--color-coastal-mid);
+  outline: 2px solid var(--color-espresso-ink);
+  outline-offset: 2px;
+}
+
+.love-ctrl-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0 0.2rem;
+}
+
+.love-ctrl-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--color-gold-border);
+  background-color: var(--color-cream-white);
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.love-ctrl-dot.is-current {
+  background-color: var(--color-cherry-crimson);
+  border-color: var(--color-cherry-crimson);
+  transform: scale(1.25);
+}
+
+.love-ctrl-count {
+  font-family: var(--font-condensed);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-espresso-ink);
+  min-width: 32px;
+  text-align: center;
+}
+
+.love-ctrl-reset {
+  min-height: 36px;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-gold-border);
+  background-color: var(--color-cream-white);
+  color: var(--color-cherry-crimson);
+  font-family: var(--font-condensed);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ldr-notes-treasure {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 60px);
+  z-index: 38;
+}
+
+@media screen and (max-width: 640px) {
+  /* Bottom Thumb Dock handles primary navigation on phones */
+  .love-top-bar {
+    display: none;
+  }
+
+  .cssletter {
+    padding:
+      calc(env(safe-area-inset-top) + 4.2rem)
+      0.75rem
+      calc(max(8px, env(safe-area-inset-bottom)) + 7.5rem);
+  }
+
+  .envelope {
+    width: min(350px, calc(100vw - 24px));
+  }
+
+  .letter {
+    top: 44%;
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 216px);
+    padding: 0.9rem 1rem 0.95rem;
+    gap: 0.55rem;
+  }
+
+  .postcard-lyric-block {
+    padding: 0.48rem 0.72rem;
+  }
+
+  .postcard-lyric {
+    font-size: 0.98rem;
+  }
+
+  .postcard-body {
+    font-size: clamp(1.25rem, 4.5vw, 1.42rem);
+    line-height: 1.32;
+  }
+
+  .postcard-stamp-svg {
+    display: none;
+  }
+
+  /* Sit cleanly right above the Mobile Bottom Thumb Dock */
+  .love-controls {
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 62px);
+    gap: 0.38rem;
+    padding: 0.28rem 0.45rem;
+  }
+
+  .love-ctrl-btn {
+    min-height: 40px;
+    padding: 0.34rem 0.76rem;
+    font-size: 0.76rem;
+  }
+
+  .love-ctrl-dots {
+    display: none;
+  }
+
+  /* Tuck butterfly keepsake neatly in upper-right desk corner below frosted glass bar */
+  .ldr-notes-treasure {
+    top: calc(env(safe-area-inset-top) + 66px);
+    right: max(12px, env(safe-area-inset-right));
+    bottom: auto;
+  }
 }

@@ -1,74 +1,57 @@
 import { useLocation } from 'react-router'
 import { useEffect, useState } from 'react'
+import { themeQuotes } from '../data/siteData'
 import '../HeartTransition.css'
 
 const HeartTransition = ({ children }) => {
   const location = useLocation()
-  const [routeState, setRouteState] = useState(() => ({
-    path: location.pathname,
-    transitionPath: null,
-  }))
+  const [prevPath, setPrevPath] = useState(location.pathname)
+  const [showTransition, setShowTransition] = useState(false)
 
-  // Derive the transition from route changes without triggering a cascading
-  // state update inside an effect. Hash-only navigation does not change this path.
-  if (routeState.path !== location.pathname) {
-    setRouteState({ path: location.pathname, transitionPath: location.pathname })
+  // Strictly pathname-scoped — ignore in-page #hash jumps on /scrapbook
+  if (prevPath !== location.pathname) {
+    setPrevPath(location.pathname)
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!reducedMotion) {
+      setShowTransition(true)
+    }
   }
 
-  const showTransition = routeState.transitionPath === location.pathname
-
   useEffect(() => {
-    if (!showTransition) return undefined
-    const timer = setTimeout(() => {
-      setRouteState((current) => ({ ...current, transitionPath: null }))
-    }, 1800)
+    if (!showTransition) return
 
-    return () => clearTimeout(timer)
-  }, [location.pathname, showTransition])
+    const timer = window.setTimeout(() => {
+      setShowTransition(false)
+    }, 1200)
+
+    return () => window.clearTimeout(timer)
+  }, [showTransition])
 
   return (
     <>
       {showTransition && (
         <div className="route-loader" aria-hidden="true">
           <div className="loader-stage">
-            <span className="loader-heart loader-heart--one" />
-            <span className="loader-heart loader-heart--two" />
-
             <svg
-              className="heart-loader"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="-30 0 120 120"
-              version="1.1"
+              className="ldr-transition-emblem"
+              viewBox="0 0 64 64"
+              width="58"
+              height="58"
             >
-              <g className="heart-loader__group">
-                <path
-                  className="heart-loader__square"
-                  strokeWidth="1"
-                  fill="none"
-                  d="M0,30 0,90 60,90 60,30z"
-                />
-
-                <path
-                  className="heart-loader__circle m--left"
-                  strokeWidth="1"
-                  fill="none"
-                  d="M60,60 a30,30 0 0,1 -60,0 a30,30 0 0,1 60,0"
-                />
-
-                <path
-                  className="heart-loader__circle m--right"
-                  strokeWidth="1"
-                  fill="none"
-                  d="M60,60 a30,30 0 0,1 -60,0 a30,30 0 0,1 60,0"
-                />
-
-                <path
-                  className="heart-loader__heartPath"
-                  strokeWidth="2"
-                  d="M60,30 a30,30 0 0,1 0,60 L0,90 0,30 a30,30 0 0,1 60,0"
-                />
-              </g>
+              <circle cx="32" cy="32" r="29" fill="none" stroke="var(--color-gold-border)" strokeWidth="1.2" strokeDasharray="3 3" />
+              <path
+                d="M32 46s-13-8.4-17-16.2C11.9 23.8 15.6 18 21.8 18c3.6 0 6.8 1.9 10.2 5.4C35.4 19.9 38.6 18 42.2 18c6.2 0 9.9 5.8 6.8 11.8C45 37.6 32 46 32 46z"
+                fill="var(--color-cherry-crimson)"
+              />
             </svg>
+            <p className="ldr-transition-quote">
+              “{themeQuotes.transition.lyric}”
+            </p>
+            <span className="ldr-track-stamp ldr-transition-song">
+              — {themeQuotes.transition.song}
+            </span>
           </div>
         </div>
       )}

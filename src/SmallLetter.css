@@ -1,553 +1,257 @@
 /* ==========================================================================
-   SmallLetter.css — a realistic little sealed letter.
-   The paper stays completely hidden until the envelope is clicked. The outer
-   .small-rajib-letter entrance animation lives in App.css and is intentionally
-   kept so the home page choreography does not change.
+   SmallLetter — Parchment Mini Envelope + Glossy Crimson 'K' Wax Seal
    ========================================================================== */
 
-.small-rajib-letter {
-    /* Sizes are variables so the mobile layout can reuse the same keyframes. */
-    --paper-closed-w: 110px;
-    --paper-closed-h: 8px;
-    --paper-closed-bottom: 74px;
-    --paper-open-h: min(320px, 58dvh);
-    --paper-open-bottom: 90px;
-    --envelope-w: 150px;
-    --envelope-h: 98px;
-
-    position: relative;
-    width: min(300px, calc(100vw - 20px));
-    /* Size the wrapper from the open page so its bottom is never clipped. */
-    height: calc(var(--paper-open-bottom) + var(--paper-open-h) + 10px);
-    margin: 0 auto;
-    overflow: hidden;
-    isolation: isolate;
-    pointer-events: none;
+.small-note-letter {
+  position: relative;
+  width: min(320px, calc(100vw - 24px));
+  height: 78px;
+  pointer-events: none;
 }
 
-/* --------------------------------------------------------------------------
-   Paper — hidden until the envelope is opened
-   -------------------------------------------------------------------------- */
-
-.small-rajib-paper {
-    position: absolute;
-    left: 50%;
-    bottom: var(--paper-closed-bottom);
-    z-index: 2;
-    width: var(--paper-closed-w);
-    height: var(--paper-closed-h);
-    transform: translateX(-50%);
-    overflow: hidden;
-    pointer-events: none;
-    visibility: hidden;
-    opacity: 0;
-    background-color: #fdf8e9;
-    background-image:
-        linear-gradient(90deg,
-            transparent 0 22px,
-            rgba(178, 73, 79, 0.28) 22px 23px,
-            transparent 23px),
-        repeating-linear-gradient(180deg,
-            transparent 0 1.5rem,
-            rgba(120, 100, 80, 0.16) 1.5rem calc(1.5rem + 1px));
-    background-position: 0 0, 0 8px;
-    border: 1px solid #e3d7ba;
-    border-radius: 3px;
-    box-shadow:
-        0 -2px 10px rgba(90, 55, 45, 0.12),
-        0 12px 26px rgba(90, 55, 45, 0.2);
+.small-note-envelope {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 4;
+  width: 124px;
+  height: 76px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 8px 14px rgba(43, 30, 26, 0.22));
+  transition: transform 0.22s ease;
 }
 
-.small-rajib-paper-texture {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background: url('/stickers/paper-light.webp') center / cover no-repeat;
-    mix-blend-mode: multiply;
-    opacity: 0.3;
-    pointer-events: none;
+.small-note-envelope:hover,
+.small-note-envelope:focus-visible {
+  transform: translateY(-2px);
+  outline: 2px solid var(--color-espresso-ink);
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
-.small-rajib-paper::after {
-    /* A tiny pressed-flower sticker tucked into the corner of the page. */
-    content: '';
-    position: absolute;
-    right: 6px;
-    bottom: 4px;
-    width: 44px;
-    height: 44px;
-    background: url('/stickers/sticker-3.webp') center / contain no-repeat;
-    opacity: 0.7;
-    transform: rotate(-12deg);
-    pointer-events: none;
-    z-index: 1;
+.small-note-envelope-body {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  border-radius: 6px;
+  background-color: var(--color-parchment-deep);
+  border: 1px solid var(--color-gold-border);
+  box-shadow: inset 0 -6px 14px rgba(43, 30, 26, 0.08);
 }
 
-.small-rajib-paper-content {
-    position: relative;
-    z-index: 2;
-    height: 100%;
-    max-height: 100%;
-    padding: 16px 20px 0px 26px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    font-family: "Dancing Script", "Sriracha", cursive;
-    font-size: 0.86rem;
-    line-height: 1.32rem;
-    color: #4a3831;
-    opacity: 0;
+.small-note-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: 55%;
+  background: linear-gradient(180deg, #F7EFE2 0%, #DFCBB0 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  filter: drop-shadow(0 2px 3px rgba(43, 30, 26, 0.18));
+  pointer-events: none;
 }
 
-.small-rajib-paper-content::-webkit-scrollbar {
-    width: 0;
-    height: 0;
+.small-note-address {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  color: var(--color-espresso-ink);
 }
 
-.small-rajib-paper-content p {
-    margin: 0 0 0.4rem;
+.small-note-address-to {
+  font-family: var(--font-condensed);
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  color: var(--color-gold-ink);
+  line-height: 1;
 }
 
-.small-rajib-greeting {
-    font-size: 1.06rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem !important;
+.small-note-address strong {
+  font-family: var(--font-hand);
+  font-size: 1.05rem;
+  line-height: 1.05;
+  color: var(--color-espresso-ink);
 }
 
-.small-rajib-closing {
-    margin-top: 0.55rem !important;
+/* Glossy Crimson Wax Seal with Pinyon Script 'K' */
+.small-note-wax {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 5;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #B33042 0%, #8B1E2D 52%, #6E1422 100%);
+  border: 1px solid rgba(247, 231, 200, 0.7);
+  box-shadow: 0 3px 8px rgba(43, 30, 26, 0.35), inset 0 1px 2px rgba(255, 253, 249, 0.45);
+  color: var(--color-cream-white);
+  font-family: var(--font-script);
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
-.small-rajib-signature {
-    margin-top: 0.05rem !important;
-    font-size: 1.24rem;
-    font-weight: 700;
-    color: #9b1f2d;
-    transform: rotate(-2deg);
-    transform-origin: left center;
+/* Pop-up Parchment Letter */
+.small-note-paper {
+  position: absolute;
+  left: 0;
+  bottom: 88px;
+  z-index: 10;
+  width: 100%;
+  max-height: min(390px, 60dvh);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background-color: var(--color-cream-white);
+  border: 1px solid var(--color-gold-border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-vinyl);
+  padding: 1.15rem 1.2rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(14px) scale(0.96);
+  transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s ease;
 }
 
-.small-rajib-paper-close {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    z-index: 5;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: 1px solid rgba(120, 70, 60, 0.35);
-    border-radius: 50%;
-    background: rgba(255, 252, 242, 0.92);
-    color: #7a3a3a;
-    font-family: "Inter", system-ui, sans-serif;
-    font-size: 0.9rem;
-    line-height: 1;
-    cursor: pointer;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+.small-note-letter--open .small-note-paper {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
 }
 
-.small-rajib-paper-close:hover {
-    background: #fff;
-    transform: rotate(90deg);
+.small-note-paper-close {
+  position: sticky;
+  top: 0;
+  float: right;
+  width: 44px;
+  height: 44px;
+  margin: -0.25rem -0.25rem 0.25rem 0.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--color-gold-border);
+  background-color: var(--color-parchment-soft);
+  color: var(--color-espresso-ink);
+  font-size: 1.25rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
-.small-rajib-paper-close:focus-visible {
-    outline: 2px solid #8b0000;
-    outline-offset: 2px;
+.small-note-paper-close:hover,
+.small-note-paper-close:focus-visible {
+  background-color: var(--color-cherry-crimson);
+  color: var(--color-cream-white);
 }
 
-/* Open + close choreography */
-
-.small-rajib-letter--open .small-rajib-paper {
-    animation: smallLetterOpen 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) forwards;
-    pointer-events: auto;
-    visibility: visible;
+.small-epigraph {
+  margin: 0 0 0.7rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(148, 107, 45, 0.28);
 }
 
-.small-rajib-letter--close .small-rajib-paper {
-    animation: smallLetterClose 0.42s cubic-bezier(0.55, 0.1, 0.7, 0.4) forwards;
-    visibility: visible;
+.small-epigraph .ldr-epigraph {
+  font-size: 0.98rem;
+  margin: 0;
 }
 
-.small-rajib-letter--open .small-rajib-paper-content {
-    animation: smallLetterFade 0.8s ease-out 0.22s forwards;
+.small-epigraph .ldr-track-stamp {
+  font-size: 0.66rem;
+  font-style: normal;
 }
 
-.small-rajib-letter--close .small-rajib-paper-content {
-    opacity: 1;
+.small-note-paper-content {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--color-espresso-ink);
 }
 
-@keyframes smallLetterOpen {
-    0% {
-        width: var(--paper-closed-w);
-        height: var(--paper-closed-h);
-        bottom: var(--paper-closed-bottom);
-        opacity: 0;
-    }
-
-    25% {
-        opacity: 1;
-    }
-
-    55% {
-        width: 92%;
-        height: 110px;
-        bottom: var(--paper-closed-bottom);
-        opacity: 1;
-    }
-
-    100% {
-        width: 100%;
-        height: var(--paper-open-h);
-        bottom: var(--paper-open-bottom);
-        opacity: 1;
-    }
+.small-note-paper-content p {
+  margin: 0 0 0.55rem;
 }
 
-@keyframes smallLetterClose {
-    0% {
-        width: 100%;
-        height: var(--paper-open-h);
-        bottom: var(--paper-open-bottom);
-        opacity: 1;
-    }
-
-    55% {
-        width: 92%;
-        height: 110px;
-        bottom: var(--paper-closed-bottom);
-        opacity: 1;
-    }
-
-    100% {
-        width: var(--paper-closed-w);
-        height: var(--paper-closed-h);
-        bottom: var(--paper-closed-bottom);
-        opacity: 0;
-    }
+.small-note-greeting {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--color-cherry-crimson);
 }
 
-@keyframes smallLetterFade {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.small-note-closing {
+  margin-top: 0.7rem;
+  font-style: italic;
+  color: var(--color-sepia-muted);
 }
 
-/* --------------------------------------------------------------------------
-   Envelope
-   -------------------------------------------------------------------------- */
-
-.small-rajib-envelope {
-    position: absolute;
-    left: 50%;
-    bottom: 12px;
-    z-index: 4;
-    width: var(--envelope-w);
-    height: var(--envelope-h);
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    pointer-events: auto;
-    transform: translateX(-50%);
-    filter: drop-shadow(0 10px 14px rgba(74, 26, 29, 0.32));
-    -webkit-tap-highlight-color: transparent;
-    animation: smallEnvelopeWiggle 3.2s ease-in-out infinite;
+.small-note-signature {
+  font-family: var(--font-hand);
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--color-cherry-crimson);
+  margin: 0;
 }
 
-.small-rajib-envelope:hover,
-.small-rajib-envelope:focus-visible {
-    animation-play-state: paused;
-}
-
-.small-rajib-envelope:focus-visible {
-    outline: 3px solid #fff8f0;
-    outline-offset: 6px;
-    border-radius: 8px;
-}
-
-.small-rajib-envelope-body {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    display: block;
-    overflow: hidden;
-    border-radius: 5px;
-    background: linear-gradient(158deg, #ff9ea7 0%, #f47682 52%, #dd5564 100%);
-    box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.3),
-        inset 0 -8px 18px rgba(139, 42, 52, 0.18);
-}
-
-.small-rajib-envelope-body::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.02) 55%, rgba(139, 42, 52, 0.12));
-    clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
-    pointer-events: none;
-}
-
-.small-rajib-envelope-body::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-        linear-gradient(118deg, transparent 49.5%, rgba(139, 42, 52, 0.22) 49.7% 50.2%, transparent 50.5%),
-        linear-gradient(242deg, transparent 49.5%, rgba(139, 42, 52, 0.22) 49.7% 50.2%, transparent 50.5%);
-    pointer-events: none;
-}
-
-.small-rajib-flap {
-    position: absolute;
-    top: -1px;
-    left: 50%;
-    z-index: 3;
-    width: 0;
-    height: 0;
-    border-left: calc(var(--envelope-w) / 2) solid transparent;
-    border-right: calc(var(--envelope-w) / 2) solid transparent;
-    border-top: calc(var(--envelope-h) * 0.48) solid #ff9ea7;
-    transform: translateX(-50%);
-    transform-origin: top center;
-    filter: drop-shadow(0 2px 2px rgba(139, 42, 52, 0.22));
-    transition: transform 0.45s ease, opacity 0.35s ease;
-    backface-visibility: hidden;
-}
-
-.small-rajib-envelope:hover .small-rajib-flap,
-.small-rajib-envelope:focus-visible .small-rajib-flap {
-    transform: translateX(-50%) translateY(-6px) scaleY(0.95);
-}
-
-.small-rajib-letter--open .small-rajib-envelope {
-    animation: none;
-}
-
-.small-rajib-letter--open .small-rajib-flap {
-    transform: translateX(-50%) rotateX(180deg);
-    opacity: 0.85;
-    z-index: 0;
-}
-
-.small-rajib-wax {
-    position: absolute;
-    left: 50%;
-    bottom: -7px;
-    z-index: 6;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    transform: translateX(-50%);
-    border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%;
-    background: radial-gradient(circle at 35% 28%, #d32f3a 0%, #a80f1b 48%, #74040d 100%);
-    box-shadow:
-        inset 0 2px 4px rgba(255, 255, 255, 0.35),
-        inset 0 -4px 7px rgba(60, 0, 0, 0.45),
-        0 4px 7px rgba(60, 0, 0, 0.35);
-    color: #ffdada;
-    font-family: "Coiny", "Dancing Script", cursive;
-    font-size: 0.9rem;
-    line-height: 1;
-    text-shadow: 0 1px 1px rgba(60, 0, 0, 0.55);
-    pointer-events: none;
-}
-
-.small-rajib-wax::before {
-    content: '';
-    position: absolute;
-    inset: 4px;
-    border: 1px dashed rgba(255, 218, 218, 0.42);
-    border-radius: 50%;
-}
-
-/* Postmark, stamp and address */
-
-.small-rajib-postmark {
-    position: absolute;
-    top: 6px;
-    right: 38px;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    transform: rotate(-9deg);
-    border: 1.5px solid rgba(97, 45, 45, 0.5);
-    border-radius: 50%;
-    color: rgba(97, 45, 45, 0.72);
-    font-family: "Inter", system-ui, sans-serif;
-    line-height: 1.05;
-    text-align: center;
-}
-
-.small-rajib-postmark strong {
-    font-size: 0.42rem;
-    letter-spacing: 0.06em;
-}
-
-.small-rajib-postmark small {
-    font-size: 0.3rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-}
-
-.small-rajib-postmark-ring {
-    position: absolute;
-    inset: 3px;
-    border: 1px dashed rgba(97, 45, 45, 0.4);
-    border-radius: 50%;
-}
-
-.small-rajib-stamp {
-    position: absolute;
-    top: 6px;
-    right: 7px;
-    z-index: 3;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 29px;
-    height: 35px;
-    padding: 2px;
-    transform: rotate(3deg);
-    background: #fffdf4;
-    border: 1px dashed #b98d8d;
-    box-shadow: 0 1px 2px rgba(97, 45, 45, 0.25);
-    color: #9b1f2d;
-    font-family: "Inter", system-ui, sans-serif;
-    font-size: 0.3rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-}
-
-.small-rajib-stamp img {
+/* Mobile <= 640px: Centered Inline Envelope + Crisp Bottom-Sheet Reader */
+@media screen and (max-width: 640px) {
+  .small-note-letter {
     width: 100%;
-    height: 24px;
-    object-fit: contain;
-    margin-bottom: 1px;
-}
-
-.small-rajib-address {
-    position: absolute;
-    left: 14px;
-    top: 38px;
-    z-index: 2;
+    height: 82px;
     display: flex;
-    flex-direction: column;
-    color: #fff8f0;
-    text-shadow: 0 1px 1px rgba(120, 30, 40, 0.35);
-}
+    justify-content: center;
+    pointer-events: auto;
+  }
 
-.small-rajib-address-to {
-    font-family: "Sriracha", cursive;
-    font-size: 0.5rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    opacity: 0.85;
-}
+  .small-note-envelope {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 140px;
+    height: 80px;
+  }
 
-.small-rajib-address strong {
-    font-family: "Dancing Script", cursive;
-    font-size: 1.15rem;
-    line-height: 1.1;
-    font-weight: 700;
-}
+  .small-note-paper {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: min(460px, 78dvh);
+    z-index: 115;
+    border-radius: 18px 18px 0 0;
+    border-bottom: 0;
+    padding:
+      0.75rem
+      1.15rem
+      calc(max(16px, env(safe-area-inset-bottom)) + 0.65rem);
+    box-shadow:
+      0 0 0 100vmax rgba(32, 21, 18, 0.6),
+      var(--shadow-vinyl);
+  }
 
-.small-rajib-address-note {
-    margin-top: 1px;
-    font-family: "Sriracha", cursive;
-    font-size: 0.46rem;
-    letter-spacing: 0.04em;
-    opacity: 0.9;
-}
-
-@keyframes smallEnvelopeWiggle {
-
-    0%,
-    100% {
-        transform: translateX(-50%) rotate(0deg);
-    }
-
-    30% {
-        transform: translateX(-50%) rotate(1.3deg);
-    }
-
-    65% {
-        transform: translateX(-50%) rotate(-1.3deg);
-    }
-}
-
-/* --------------------------------------------------------------------------
-   Mobile
-   -------------------------------------------------------------------------- */
-
-@media screen and (max-width: 658px) {
-    .small-rajib-letter {
-        --paper-closed-w: 76px;
-        --paper-closed-h: 5px;
-        --paper-closed-bottom: 48px;
-        --paper-open-h: min(330px, 56dvh);
-        --paper-open-bottom: 88px;
-        --envelope-w: 118px;
-        --envelope-h: 76px;
-
-        width: min(310px, calc(100vw - 24px));
-    }
-
-    .small-rajib-envelope {
-        left: 62px;
-        transform: translateX(-50%);
-    }
-
-    .small-rajib-address {
-        left: 10px;
-        top: 28px;
-    }
-
-    .small-rajib-address strong {
-        font-size: 0.95rem;
-    }
-
-    .small-rajib-wax {
-        width: 22px;
-        height: 22px;
-        font-size: 0.72rem;
-        bottom: 6px;
-        top: auto;
-    }
-
-    .small-rajib-paper-close {
-        width: 36px;
-        height: 36px;
-        font-size: 1.15rem;
-    }
-
-    .small-rajib-paper-content {
-        font-family: "Sriracha", cursive;
-        font-size: 0.88rem;
-        line-height: 1.45;
-        color: #3a2621;
-        padding-right: 6px;
-    }
-}
-
-@media screen and (max-width: 658px) and (max-height: 640px) {
-    .small-rajib-letter {
-        --paper-open-h: min(210px, 42dvh);
-        --paper-open-bottom: 80px;
-    }
+  .small-note-paper::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 0 auto 0.55rem;
+    border-radius: 999px;
+    background-color: rgba(148, 107, 45, 0.38);
+  }
 }

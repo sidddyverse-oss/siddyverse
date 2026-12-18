@@ -1,15 +1,21 @@
 import { Outlet } from 'react-router'
 import HeartTransition from '../components/HeartTransition'
 import { TreasureHuntHUD, TreasureHuntProvider } from '../components/TreasureHunt'
+import { VinylPlayerHUD, VinylPlayerProvider } from '../components/VinylPlayer'
+import { MobileAppChrome } from '../components/MobileAppChrome'
 
 const Layout = () => {
   return (
-    <TreasureHuntProvider>
-      <HeartTransition>
-        <Outlet />
-      </HeartTransition>
-      <TreasureHuntHUD />
-    </TreasureHuntProvider>
+    <VinylPlayerProvider>
+      <TreasureHuntProvider>
+        <MobileAppChrome />
+        <HeartTransition>
+          <Outlet />
+        </HeartTransition>
+        <TreasureHuntHUD />
+        <VinylPlayerHUD />
+      </TreasureHuntProvider>
+    </VinylPlayerProvider>
   )
 }
 

@@ -1,13 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import confetti from 'canvas-confetti'
-import { memories, person, reasons, scrapbook, sender, wishes } from '../data/siteData'
+import {
+  goldenTicket,
+  keepsakeNotes,
+  memories,
+  person,
+  reasons,
+  scrapbook,
+  sender,
+  wishes,
+} from '../data/siteData'
 import { TreasureHeart } from '../components/TreasureHunt'
+import PolaroidLightbox from '../components/PolaroidLightbox'
+import GoldenTicketScratch from '../components/GoldenTicketScratch'
+import { tapHaptic } from '../utils/haptics'
 import '../Scrapbook.css'
-
-/* --------------------------------------------------------------------------
- * Fixed artwork + copy. Personal content lives in src/data/siteData.js.
- * ------------------------------------------------------------------------ */
 
 const TAPE = [
   '/stickers/tape-1.webp',
@@ -16,20 +23,10 @@ const TAPE = [
   '/stickers/tape-4.webp',
   '/stickers/tape-5.webp',
   '/stickers/tape-6.webp',
-  '/stickers/tape-7.webp',
 ]
 
-const MEMORY_STICKERS = [
-  '/stickers/sticker-4.webp',
-  '/stickers/sticker-2.webp',
-  '/stickers/sticker-1.webp',
-  '/stickers/sticker-5.webp',
-  '/stickers/sticker-6.webp',
-  '/stickers/sticker-3.webp',
-]
+const MEMORY_ROTATIONS = [-2.0, 1.6, -1.3, 1.8, -1.6, 1.4]
 
-const MEMORY_ROTATIONS = [-3, 2.4, -1.6, 3, -2.2, 1.8]
-const STICKER_ROTATIONS = [-6, 4, -3, 6, -5, 3, -2, 5]
 const createWishOrder = () => {
   const order = wishes.map((_, index) => index)
   for (let index = order.length - 1; index > 0; index -= 1) {
@@ -39,343 +36,309 @@ const createWishOrder = () => {
   return order
 }
 
-const STICKER_WALL = [
-  { src: '/stickers/sticker-1.webp', caption: 'A rose for you' },
-  { src: '/stickers/sticker-2.webp', caption: 'One gold star' },
-  { src: '/stickers/sticker-3.webp', caption: 'Pressed flowers' },
-  { src: '/stickers/sticker-4.webp', caption: 'Paper heart' },
-  { src: '/stickers/sticker-5.webp', caption: 'A blue butterfly' },
-  { src: '/stickers/sticker-6.webp', caption: 'Lavender, just because' },
-  { src: '/stickers/cat-hugging.webp', caption: 'Bestie squad' },
-  { src: '/stickers/cat-glasses.webp', caption: 'Main-character energy' },
-]
-
 const NAV_ITEMS = [
-  { id: 'memories', label: 'Memories' },
-  { id: 'reasons', label: 'Reasons' },
-  { id: 'wish-jar', label: 'Wish Jar' },
-  { id: 'sticker-wall', label: 'Stickers' },
+  { id: 'memories', label: '01 · Memories' },
+  { id: 'reasons', label: '02 · Liner Notes' },
+  { id: 'wish-jar', label: '03 · Wish Jar' },
+  { id: 'golden-pass', label: '04 · Gold Pass' },
+  { id: 'sticker-wall', label: '05 · Keepsakes' },
 ]
 
 const SECTIONS = {
   memories: {
-    kicker: '01 — The archive',
+    kicker: 'SIDE B · 01 — THE POLAROID ARCHIVE',
     title: 'Memories worth keeping',
-    subtitle: 'Pinned crooked on purpose, because perfect is boring.',
+    subtitle: 'Tap any Polaroid to view close-up or download it as a keepsake PNG.',
   },
   reasons: {
-    kicker: '02 — The why',
+    kicker: 'SIDE B · 02 — LINER NOTES',
     title: 'Reasons you are impossible to forget',
-    subtitle: 'Tap a card. There is a little appreciation note on the other side.',
+    subtitle: 'Tap any card to turn it over for the crimson velvet note.',
   },
   wishJar: {
-    kicker: '03 — Make a wish',
+    kicker: 'SIDE B · 03 — APOTHECARY WISH JAR',
     title: 'The birthday wish jar',
-    subtitle: 'Shake the jar, pull a wish, and swipe the paper to draw another.',
+    subtitle: 'Tap the glass jar or press the button to draw a folded parchment wish.',
     button: 'Shake the jar',
-    buttonAgain: 'Shake again',
-    ariaLabel: 'Draw a birthday wish',
+    buttonAgain: 'Draw another wish',
+    ariaLabel: 'Draw a birthday wish from the apothecary jar',
   },
   stickers: {
-    kicker: '04 — The sticker wall',
-    title: 'A few more things I saved for you',
-    subtitle: 'Flowers, stars, butterflies, and two cats who clearly know what good vibes are.',
+    kicker: 'SIDE B · 05 — COLLECTOR KEEPSAKES',
+    title: 'Pressings & botanicals saved for you',
+    subtitle: 'Tap any keepsake below to read its hidden liner note.',
   },
 }
 
-const HEART_PATH = 'M12 21s-7.2-4.6-9.4-9C.9 8.2 3 4 7 4c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 4 0 6.1 4.2 4.4 8-2.2 4.4-9.4 9-9.4 9z'
+const VinylStickerSvg = () => (
+  <svg viewBox="0 0 100 100" className="keepsake-svg" aria-hidden="true">
+    <circle cx="50" cy="50" r="45" fill="#2B1E1A" stroke="#946B2D" strokeWidth="2" />
+    <circle cx="50" cy="50" r="35" fill="none" stroke="rgba(217,184,122,0.28)" strokeWidth="1" />
+    <circle cx="50" cy="50" r="26" fill="none" stroke="rgba(217,184,122,0.22)" strokeWidth="1" />
+    <circle cx="50" cy="50" r="17" fill="#8B1E2D" stroke="#D9B87A" strokeWidth="1.5" />
+    <text x="50" y="52" textAnchor="middle" fill="#F7E7C8" fontSize="7.5" fontFamily="Antonio, sans-serif" letterSpacing="1">
+      18 DEC
+    </text>
+  </svg>
+)
 
-const ReasonIcon = ({ name }) => {
-  const icons = {
-    smile: (
-      <>
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <circle cx="9" cy="10" r="1.15" fill="currentColor" />
-        <circle cx="15" cy="10" r="1.15" fill="currentColor" />
-        <path d="M8.4 14.4c.9 1.7 2.1 2.6 3.6 2.6s2.7-.9 3.6-2.6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      </>
-    ),
-    star: <path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z" fill="currentColor" />,
-    heart: <path d={HEART_PATH} fill="currentColor" />,
-    flower: (
-      <>
-        <circle cx="12" cy="7" r="3" fill="currentColor" opacity="0.85" />
-        <circle cx="17" cy="11" r="3" fill="currentColor" opacity="0.85" />
-        <circle cx="15" cy="17" r="3" fill="currentColor" opacity="0.85" />
-        <circle cx="9" cy="17" r="3" fill="currentColor" opacity="0.85" />
-        <circle cx="7" cy="11" r="3" fill="currentColor" opacity="0.85" />
-        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
-      </>
-    ),
-    butterfly: (
-      <>
-        <path d="M12 11c-1.5-3.6-4.3-6-6.6-5.4C3 6.2 3.4 10 5.3 12.3c1.2 1.4 3.4 2 5 1.2" fill="currentColor" opacity="0.85" />
-        <path d="M12 11c1.5-3.6 4.3-6 6.6-5.4 2.4.6 2 4.4.1 6.7-1.2 1.4-3.4 2-5 1.2" fill="currentColor" opacity="0.85" />
-        <path d="M12 10.5v6.2" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      </>
-    ),
-    sparkle: (
-      <>
-        <path d="M12 2.5c.7 4.5 2.3 6.1 6.8 6.8-4.5.7-6.1 2.3-6.8 6.8-.7-4.5-2.3-6.1-6.8-6.8 4.5-.7 6.1-2.3 6.8-6.8z" fill="currentColor" />
-        <path d="M18.4 15.4c.35 2.2 1.15 3 3.35 3.35-2.2.35-3 1.15-3.35 3.35-.35-2.2-1.15-3-3.35-3.35 2.2-.35 3-1.15 3.35-3.35z" fill="currentColor" opacity="0.7" />
-      </>
-    ),
-  }
+const CherryBlossomSvg = () => (
+  <svg viewBox="0 0 100 100" className="keepsake-svg" aria-hidden="true">
+    <path d="M16 82 C36 62, 56 44, 84 20" fill="none" stroke="#5C463E" strokeWidth="3" strokeLinecap="round" />
+    {[
+      [38, 60],
+      [56, 44],
+      [72, 30],
+    ].map(([cx, cy], idx) => (
+      <g key={idx} transform={`translate(${cx} ${cy})`}>
+        <circle cx="0" cy="-7" r="6" fill="#F6E7E4" stroke="#8E3342" strokeWidth="1" />
+        <circle cx="7" cy="-2" r="6" fill="#F6E7E4" stroke="#8E3342" strokeWidth="1" />
+        <circle cx="4" cy="6" r="6" fill="#F6E7E4" stroke="#8E3342" strokeWidth="1" />
+        <circle cx="-4" cy="6" r="6" fill="#F6E7E4" stroke="#8E3342" strokeWidth="1" />
+        <circle cx="-7" cy="-2" r="6" fill="#F6E7E4" stroke="#8E3342" strokeWidth="1" />
+        <circle cx="0" cy="0" r="3" fill="#B88A44" />
+      </g>
+    ))}
+  </svg>
+)
 
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      {icons[name] ?? icons.heart}
-    </svg>
-  )
-}
+const CassetteSvg = () => (
+  <svg viewBox="0 0 120 84" className="keepsake-svg" aria-hidden="true">
+    <rect x="6" y="8" width="108" height="68" rx="7" fill="#2C4A5E" stroke="#946B2D" strokeWidth="2" />
+    <rect x="16" y="16" width="88" height="32" rx="3" fill="#FBF6EE" />
+    <text x="60" y="28" textAnchor="middle" fill="#8B1E2D" fontSize="8.5" fontFamily="Antonio, sans-serif" letterSpacing="1.2">
+      KHUSHI&apos;S MIX
+    </text>
+    <circle cx="38" cy="39" r="6" fill="#2B1E1A" stroke="#B88A44" strokeWidth="1.5" />
+    <circle cx="82" cy="39" r="6" fill="#2B1E1A" stroke="#B88A44" strokeWidth="1.5" />
+    <line x1="46" y1="39" x2="74" y2="39" stroke="#5C463E" strokeWidth="2" />
+    <polygon points="28,76 34,60 86,60 92,76" fill="#1F3645" />
+  </svg>
+)
+
+const CoastalStampSvg = () => (
+  <svg viewBox="0 0 100 100" className="keepsake-svg" aria-hidden="true">
+    <rect x="10" y="10" width="80" height="80" rx="4" fill="#E6EEF2" stroke="#2C4A5E" strokeWidth="2" strokeDasharray="4 3" />
+    <path d="M18 56 Q34 42 50 56 T82 56" fill="none" stroke="#2C4A5E" strokeWidth="2.8" strokeLinecap="round" />
+    <path d="M18 68 Q34 54 50 68 T82 68" fill="none" stroke="#3D627A" strokeWidth="2.2" strokeLinecap="round" />
+    <circle cx="68" cy="32" r="9" fill="#D9B87A" />
+    <text x="50" y="84" textAnchor="middle" fill="#2C4A5E" fontSize="7.5" fontFamily="Antonio, sans-serif" letterSpacing="1.3">
+      COASTAL POST
+    </text>
+  </svg>
+)
+
+const KEEPSAKE_WALL = [
+  { type: 'svg', render: () => <VinylStickerSvg />, caption: '18 DEC Vinyl Pressing' },
+  { type: 'img', src: '/stickers/sticker-1.webp', caption: 'Crimson Rose' },
+  { type: 'svg', render: () => <CherryBlossomSvg />, caption: 'Cherry Blossom Sprig' },
+  { type: 'img', src: '/stickers/sticker-3.webp', caption: 'Pressed Botanicals' },
+  { type: 'svg', render: () => <CassetteSvg />, caption: "Khushi's Mixtape" },
+  { type: 'img', src: '/stickers/sticker-5.webp', caption: 'Coastal Butterfly' },
+  { type: 'svg', render: () => <CoastalStampSvg />, caption: 'Coastal Wave Stamp' },
+  { type: 'img', src: '/stickers/sticker-6.webp', caption: 'Wild Lavender' },
+]
 
 const SectionHeading = ({ id, kicker, title, subtitle }) => (
   <header className="scrapbook-heading" data-reveal>
-    <p className="scrapbook-kicker">{kicker}</p>
+    <p className="ldr-track-stamp scrapbook-kicker">{kicker}</p>
     <h2 id={id}>{title}</h2>
     <p className="scrapbook-subtitle">{subtitle}</p>
   </header>
 )
 
-
-const WishJar = ({ drawnCount, isDrawing }) => (
-  <svg className="wish-jar__svg" viewBox="0 0 220 300" role="img" aria-label="A glass jar full of birthday wishes">
+const ApothecaryWishJar = () => (
+  <svg className="wish-jar__svg" viewBox="0 0 220 300" aria-hidden="true">
     <defs>
-      <linearGradient id="jarGlass" x1="0" x2="1">
-        <stop offset="0" stopColor="#ffffff" stopOpacity="0.85" />
-        <stop offset="0.5" stopColor="#fdf2e2" stopOpacity="0.5" />
-        <stop offset="1" stopColor="#e7c6b4" stopOpacity="0.72" />
+      <linearGradient id="ldrJarGlass" x1="0" x2="1">
+        <stop offset="0" stopColor="#FFFDF9" stopOpacity="0.92" />
+        <stop offset="0.5" stopColor="#E6EEF2" stopOpacity="0.48" />
+        <stop offset="1" stopColor="#D9B87A" stopOpacity="0.48" />
       </linearGradient>
-      <linearGradient id="jarLid" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#cf9665" />
-        <stop offset="1" stopColor="#8a5734" />
+      <linearGradient id="ldrCork" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#B88A44" />
+        <stop offset="1" stopColor="#7A571F" />
       </linearGradient>
-      <clipPath id="jarClip">
-        <path d="M60 66h100c6 0 10 5 10 11v168c0 13-11 24-24 24H74c-13 0-24-11-24-24V77c0-6 4-11 10-11z" />
-      </clipPath>
     </defs>
 
-    <ellipse cx="110" cy="284" rx="64" ry="9" fill="rgba(90,50,40,.13)" />
-    <rect x="70" y="32" width="80" height="22" rx="8" fill="url(#jarLid)" />
-    <rect x="76" y="51" width="68" height="8" rx="4" fill="#a9744a" />
+    <ellipse cx="110" cy="282" rx="64" ry="8" fill="rgba(43,30,26,0.14)" />
+    <rect x="74" y="26" width="72" height="24" rx="5" fill="url(#ldrCork)" />
+    <rect x="66" y="48" width="88" height="10" rx="4" fill="#946B2D" />
     <path
-      className="wish-jar__glass"
-      d="M60 66h100c6 0 10 5 10 11v168c0 13-11 24-24 24H74c-13 0-24-11-24-24V77c0-6 4-11 10-11z"
-      fill="url(#jarGlass)"
-      stroke="#d8b8a0"
+      d="M58 64h104c8 0 14 6 14 14v166c0 16-12 28-28 28H72c-16 0-28-12-28-28V78c0-8 6-14 14-14z"
+      fill="url(#ldrJarGlass)"
+      stroke="#946B2D"
       strokeWidth="2"
     />
-    <path d="M56 96h108" stroke="rgba(255,255,255,.85)" strokeWidth="3" strokeLinecap="round" />
 
-    <g clipPath="url(#jarClip)">
-      {/* Floating hearts */}
-      {[
-        [72, 200, "#e98a94", "0s"],
-        [104, 236, "#d9b36c", "-1.1s"],
-        [138, 196, "#b45a67", "-2.3s"],
-        [86, 152, "#c98fa8", "-0.6s"],
-        [134, 140, "#e98a94", "-1.7s"],
-        [110, 112, "#d9b36c", "-2.8s"],
-        [148, 232, "#f1f0c3", "-0.3s"],
-        [78, 250, "#fff6e5", "-1.4s"],
-      ].map(([x, y, color, delay], i) => (
-        <g
-          key={i}
-          className="wish-jar__heart"
-          style={{ "--d": delay, "--i": i }}
-          transform={`translate(${x} ${y})`}
-        >
-          <path
-            d="M0 10C-7 4-12 0-9-5c2-3 6-2 9 2 3-4 7-5 9-2 3 5-2 9-9 15z"
-            fill={i < drawnCount ? color : '#fffaf0'}
-            stroke={color}
-            strokeWidth="1.2"
-            opacity={i < drawnCount ? 1 : 0.62}
-          />
-        </g>
-      ))}
-
-      {/* Twinkling sparkles */}
-      {[
-        [91, 130, 2],
-        [151, 148, 2.5],
-        [116, 170, 1.8],
-        [70, 180, 2],
-        [155, 205, 1.8],
-        [94, 220, 2.5],
-        [125, 250, 1.7],
-        [83, 238, 1.5],
-        [143, 116, 1.8],
-        [105, 95, 1.5],
-      ].map(([x, y, size], i) => (
-        <g
-          key={i}
-          className="wish-jar__sparkle"
-          style={{ "--d": `${i * -0.35}s` }}
-          transform={`translate(${x} ${y})`}
-        >
-          <path
-            d={`M0 ${-size * 2} L${size * 0.5} ${-size * 0.5} L${size * 2} 0 L${size * 0.5} ${size * 0.5} L0 ${size * 2} L${-size * 0.5} ${size * 0.5} L${-size * 2} 0 L${-size * 0.5} ${-size * 0.5}Z`}
-            fill="#fff3c4"
-          />
-        </g>
-      ))}
-
-      {/* Tiny glowing dots */}
-      {[
-        [82, 115], [145, 180], [105, 195],
-        [160, 245], [66, 215], [120, 130],
-      ].map(([x, y], i) => (
-        <circle
-          key={i}
-          cx={x}
-          cy={y}
-          r="1.5"
-          fill="#fff"
-          className="wish-jar__glow"
-          style={{ "--d": `${i * -0.5}s` }}
-        />
-      ))}
+    <g>
+      <rect x="64" y="214" width="44" height="20" rx="3" fill="#FBF6EE" stroke="#946B2D" strokeWidth="1" transform="rotate(-12 86 224)" />
+      <rect x="108" y="220" width="46" height="20" rx="3" fill="#F6E7E4" stroke="#8E3342" strokeWidth="1" transform="rotate(9 131 230)" />
+      <rect x="78" y="182" width="48" height="20" rx="3" fill="#F4EBDC" stroke="#946B2D" strokeWidth="1" transform="rotate(6 102 192)" />
+      <rect x="112" y="160" width="42" height="18" rx="3" fill="#F6E7E4" stroke="#8E3342" strokeWidth="1" transform="rotate(-16 133 169)" />
+      <rect x="66" y="148" width="44" height="18" rx="3" fill="#FFFDF9" stroke="#946B2D" strokeWidth="1" transform="rotate(14 88 157)" />
+      <rect x="90" y="118" width="44" height="18" rx="3" fill="#F7E7C8" stroke="#946B2D" strokeWidth="1" transform="rotate(-8 112 127)" />
     </g>
 
-    <path d="M64 88c0-3 2-5 5-5" fill="none" stroke="rgba(255,255,255,.9)" strokeWidth="3" strokeLinecap="round" />
-    <path d="M158 128c2 25 2 72-1 108" fill="none" stroke="rgba(255,255,255,.55)" strokeWidth="5" strokeLinecap="round" />
-    <g className={`wish-jar__drawn-slip${isDrawing ? ' is-drawing' : ''}`} aria-hidden="true">
-      <path d="M82 20h56v64H82z" fill="#fffaf0" stroke="#cda97e" strokeWidth="2" />
-      <path d="M91 34h38M91 42h30" stroke="#cda97e" strokeWidth="2" strokeLinecap="round" />
-      <path d="M110 67c-8-5-12-9-9-13 2-3 6-2 9 2 3-4 7-5 9-2 3 4-1 8-9 13z" fill="#c85a69" />
-    </g>
+    <rect x="72" y="130" width="76" height="46" rx="3" fill="#FFFDF9" stroke="#946B2D" strokeWidth="1.2" opacity="0.95" />
+    <text x="110" y="150" textAnchor="middle" fill="#8B1E2D" fontSize="9.5" fontFamily="Antonio, sans-serif" letterSpacing="1.5">
+      WISHES
+    </text>
+    <text x="110" y="165" textAnchor="middle" fill="#5C463E" fontSize="8" fontFamily="Cormorant Garamond, serif" fontStyle="italic">
+      for Khushi
+    </text>
+
+    <path d="M62 84v150" stroke="rgba(255,253,249,0.78)" strokeWidth="4" strokeLinecap="round" />
   </svg>
-);
+)
 
+const computeSnapSlide = (container) => {
+  if (!container || !container.children.length) return 0
+  const center = container.scrollLeft + container.clientWidth / 2
+  let bestIdx = 0
+  let bestDist = Infinity
+  Array.from(container.children).forEach((child, idx) => {
+    const childCenter = child.offsetLeft + child.offsetWidth / 2
+    const dist = Math.abs(childCenter - center)
+    if (dist < bestDist) {
+      bestDist = dist
+      bestIdx = idx
+    }
+  })
+  return bestIdx
+}
+
+const scrollToSnapChild = (container, index) => {
+  if (!container || !container.children[index]) return
+  const child = container.children[index]
+  const left = child.offsetLeft - (container.clientWidth - child.offsetWidth) / 2
+  container.scrollTo({ left: Math.max(0, left), behavior: 'smooth' })
+}
 
 const Scrapbook = () => {
   const [flippedCards, setFlippedCards] = useState(() => new Set())
-  const [wishIndex, setWishIndex] = useState(-1)
-  const [wishKey, setWishKey] = useState(0)
-  const [wishOrder, setWishOrder] = useState(createWishOrder)
-  const [drawnCount, setDrawnCount] = useState(0)
-  const [jarShaking, setJarShaking] = useState(false)
-  const [wishDrawing, setWishDrawing] = useState(false)
-  const swipeStart = useRef(null)
-  const shakeTimer = useRef(0)
+  const [lightboxIndex, setLightboxIndex] = useState(null)
+  const [selectedKeepsake, setSelectedKeepsake] = useState('18 DEC Vinyl Pressing')
+  const [activeSection, setActiveSection] = useState('memories')
+  const [mobileMemoryLayout, setMobileMemoryLayout] = useState('filmstrip')
+  const [activeMemorySlide, setActiveMemorySlide] = useState(0)
+  const [activeReasonSlide, setActiveReasonSlide] = useState(0)
 
+  const [wishOrder, setWishOrder] = useState(createWishOrder)
+  const [wishPointer, setWishPointer] = useState(-1)
+  const [wishKey, setWishKey] = useState(0)
+  const [jarShaking, setJarShaking] = useState(false)
+
+  const shakeTimer = useRef(0)
+  const memoryTrackRef = useRef(null)
+  const reasonTrackRef = useRef(null)
+
+  // Scroll-reveal observer (persisted via data-revealed="true")
   useEffect(() => {
     const revealNodes = Array.from(document.querySelectorAll('.scrapbook [data-reveal]'))
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return
-        entry.target.setAttribute('data-revealed', 'true')
-        entry.target.classList.add('is-visible')
-        observer.unobserve(entry.target)
-      })
-    }, { threshold: 0.1, rootMargin: '0px 0px -20px 0px' })
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          entry.target.setAttribute('data-revealed', 'true')
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        })
+      },
+      { threshold: 0.08, rootMargin: '0px 180px -10px 180px' }
+    )
 
     revealNodes.forEach((node) => observer.observe(node))
     return () => observer.disconnect()
   }, [])
 
+  // Active section tracker for sticky mobile chip bar
+  useEffect(() => {
+    const sectionEls = NAV_ITEMS.map((item) =>
+      document.getElementById(item.id)?.closest('.scrapbook-section')
+    ).filter(Boolean)
+
+    if (!sectionEls.length) return undefined
+
+    const secObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        if (visible[0]) {
+          const anchor = visible[0].target.querySelector('.scrapbook-anchor')
+          if (anchor?.id) setActiveSection(anchor.id)
+        }
+      },
+      { threshold: [0.18, 0.45], rootMargin: '-110px 0px -45% 0px' }
+    )
+
+    sectionEls.forEach((el) => secObserver.observe(el))
+    return () => secObserver.disconnect()
+  }, [])
+
   useEffect(() => () => window.clearTimeout(shakeTimer.current), [])
 
   const toggleReason = (index) => {
+    tapHaptic(10)
     setFlippedCards((previous) => {
       const next = new Set(previous)
-      if (next.has(index)) {
-        next.delete(index)
-      } else {
-        next.add(index)
-      }
+      if (next.has(index)) next.delete(index)
+      else next.add(index)
       return next
     })
   }
 
   const drawWish = () => {
     if (wishes.length === 0) return
+    tapHaptic(14)
 
-    const startingFreshJar = drawnCount >= wishes.length
-    const nextOrder = startingFreshJar ? createWishOrder() : wishOrder
-    const nextCount = startingFreshJar ? 1 : drawnCount + 1
-    const nextIndex = nextOrder[nextCount - 1]
-
-    if (startingFreshJar) {
-      setWishOrder(nextOrder)
+    const nextPointer = wishPointer + 1
+    if (nextPointer >= wishOrder.length) {
+      setWishOrder(createWishOrder())
+      setWishPointer(0)
+    } else {
+      setWishPointer(nextPointer)
     }
 
-    setWishIndex(nextIndex)
     setWishKey((key) => key + 1)
-    setDrawnCount(nextCount)
     setJarShaking(true)
-    setWishDrawing(true)
     window.clearTimeout(shakeTimer.current)
-    shakeTimer.current = window.setTimeout(() => {
-      setJarShaking(false)
-      setWishDrawing(false)
-    }, 720)
-
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      try {
-        navigator.vibrate(28)
-      } catch {
-        // Haptics are optional; the visual jar animation still plays.
-      }
-    }
-
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (nextCount === wishes.length && !reduceMotion) {
-      confetti({
-        particleCount: 70,
-        spread: 70,
-        startVelocity: 28,
-        origin: { y: 0.72 },
-        colors: ['#e98a94', '#d9b36c', '#8b0000', '#fff4df'],
-      })
-    }
+    shakeTimer.current = window.setTimeout(() => setJarShaking(false), 650)
   }
 
-  const handleWishPointerDown = (event) => {
-    if (event.target.closest('button')) return
-    swipeStart.current = { x: event.clientX, y: event.clientY }
-  }
-
-  const handleWishPointerUp = (event) => {
-    if (!swipeStart.current) return
-    const deltaX = event.clientX - swipeStart.current.x
-    const deltaY = event.clientY - swipeStart.current.y
-    swipeStart.current = null
-    if (Math.abs(deltaX) > 56 && Math.abs(deltaX) > Math.abs(deltaY)) drawWish()
-  }
-
-  const wishButtonLabel = drawnCount === 0
-    ? SECTIONS.wishJar.button
-    : drawnCount === wishes.length
-      ? 'Shake a fresh jar'
-      : SECTIONS.wishJar.buttonAgain
+  const activeWish = wishPointer >= 0 ? wishes[wishOrder[wishPointer]] : null
+  const wishButtonLabel = wishPointer === -1 ? SECTIONS.wishJar.button : SECTIONS.wishJar.buttonAgain
 
   return (
     <main className="scrapbook">
-      <div className="scrapbook-grain" aria-hidden="true"></div>
-
+      {/* Desktop/Tablet Top Bar (replaced on <=640px phones by unified MobileAppChrome) */}
       <div className="scrapbook-bar">
-        <Link className="scrapbook-back" to="/">
-          <span aria-hidden="true">←</span> Back home
-        </Link>
-        <span className="scrapbook-bar__note">For {person.name} · {person.birthday}</span>
+        <div className="scrapbook-bar__links">
+          <Link className="scrapbook-back" to="/">
+            <span aria-hidden="true">←</span> Side A · Home
+          </Link>
+          <Link className="scrapbook-back scrapbook-back--ghost" to="/love-letter">
+            Postcards
+          </Link>
+        </div>
+        <span className="ldr-track-stamp scrapbook-bar__note">
+          FOR {person.name.toUpperCase()} · BY {sender.name.toUpperCase()}
+        </span>
       </div>
 
       <header className="scrapbook-hero">
         <div className="scrapbook-hero__copy">
-          <p className="scrapbook-eyebrow">A little friendship archive</p>
+          <p className="ldr-track-stamp">SIDE B · VINTAGE FRIENDSHIP ARCHIVE</p>
           <h1 className="scrapbook-title">
             <span>Our</span>
             <em>Scrapbook</em>
-            <svg className="scrapbook-title__underline" viewBox="0 0 420 26" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M4 17C88 5 176 25 416 10" pathLength="1" />
-            </svg>
           </h1>
           <p className="scrapbook-intro">{scrapbook.intro}</p>
 
-          <nav className="scrapbook-nav" aria-label="Scrapbook sections">
+          {/* Desktop inline jump links */}
+          <nav className="scrapbook-nav scrapbook-nav--desktop" aria-label="Scrapbook sections">
             {NAV_ITEMS.map((item) => (
               <a key={item.id} className="scrapbook-nav__link" href={`#${item.id}`}>
                 {item.label}
@@ -385,73 +348,171 @@ const Scrapbook = () => {
         </div>
 
         <div className="scrapbook-hero__collage">
-          <svg className="hero-heart" viewBox="0 0 320 280" aria-hidden="true">
-            <path
-              d="M160 252C96 204 24 146 24 86 24 46 55 18 92 18c28 0 51 15 68 42 17-27 40-42 68-42 37 0 68 28 68 68 0 60-72 118-136 166z"
-              pathLength="1"
-            />
-          </svg>
-          <div className="hero-photo">
-            <img src={person.photo} alt="" />
+          <div className="hero-collage-stage">
+            <div className="hero-vinyl-peek" aria-hidden="true" />
+            <figure className="hero-polaroid">
+              <img className="hero-tape" src={TAPE[0]} alt="" aria-hidden="true" />
+              <div className="hero-polaroid__img-wrap">
+                <img src={person.photo} alt={person.photoAlt} className="hero-polaroid__img" />
+              </div>
+              <figcaption className="hero-polaroid__cap">
+                <span className="hero-scribble">bestie collector edition</span>
+                <span className="ldr-track-stamp hero-polaroid__date">{person.birthday}</span>
+              </figcaption>
+            </figure>
+            <TreasureHeart id="scrapbook" className="ldr-scrapbook-treasure" />
           </div>
-          <img className="hero-tape" src={TAPE[0]} alt="" />
-          <img className="hero-sticker hero-sticker--rose" src="/stickers/sticker-1.webp" alt="" />
-          <img className="hero-sticker hero-sticker--cat" src="/stickers/cat-glasses.webp" alt="" />
-          <img className="hero-sticker hero-sticker--butterfly" src="/stickers/sticker-5.webp" alt="" />
-          <span className="hero-scribble">bestie energy</span>
-          <TreasureHeart id="scrapbook" className="treasure-heart--scrapbook" />
         </div>
       </header>
 
+      {/* Phone-Only Sticky Frosted Horizontal Chip Bar Tracking Scroll Position */}
+      <nav className="scrapbook-sticky-chips" aria-label="Jump to scrapbook section">
+        <div className="scrapbook-sticky-chips__track">
+          {NAV_ITEMS.map((item) => {
+            const active = activeSection === item.id
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={`scrapbook-chip ${active ? 'is-active' : ''}`}
+                onClick={() => {
+                  setActiveSection(item.id)
+                  tapHaptic(8)
+                }}
+              >
+                {item.label}
+              </a>
+            )
+          })}
+        </div>
+      </nav>
+
+      {/* Section 01: Polaroid Memories (Touch-Snap Filmstrip on Phones + View Toggle) */}
       <section className="scrapbook-section" aria-labelledby="memories-title">
         <span id="memories" className="scrapbook-anchor" aria-hidden="true"></span>
         <SectionHeading id="memories-title" {...SECTIONS.memories} />
 
-        <div className="memory-grid">
+        {/* Phone-Only Filmstrip vs Vertical Stack Switcher */}
+        <div className="mobile-view-toolbar">
+          <span className="ldr-track-stamp mobile-view-toolbar__status">
+            {mobileMemoryLayout === 'filmstrip'
+              ? `FRAME ${activeMemorySlide + 1} OF ${memories.length} · SWIPE →`
+              : `ALL ${memories.length} FRAMES`}
+          </span>
+          <div className="mobile-view-toggle" role="group" aria-label="Polaroid layout view">
+            <button
+              type="button"
+              className={`mobile-view-toggle__btn ${mobileMemoryLayout === 'filmstrip' ? 'is-active' : ''}`}
+              onClick={() => {
+                setMobileMemoryLayout('filmstrip')
+                tapHaptic(8)
+              }}
+            >
+              Swipe
+            </button>
+            <button
+              type="button"
+              className={`mobile-view-toggle__btn ${mobileMemoryLayout === 'stack' ? 'is-active' : ''}`}
+              onClick={() => {
+                setMobileMemoryLayout('stack')
+                tapHaptic(8)
+              }}
+            >
+              Stack
+            </button>
+          </div>
+        </div>
+
+        <div
+          ref={memoryTrackRef}
+          onScroll={(e) => setActiveMemorySlide(computeSnapSlide(e.currentTarget))}
+          className={`memory-grid ${
+            mobileMemoryLayout === 'filmstrip' ? 'memory-grid--mobile-snap' : 'memory-grid--mobile-stack'
+          }`}
+        >
           {memories.map((memory, index) => (
             <div
               className="memory-cell"
               key={`${memory.title}-${index}`}
               data-reveal
-              style={{ '--delay': `${index * 70}ms` }}
+              style={{ '--delay': `${index * 55}ms` }}
             >
               <figure
                 className="memory-card"
                 style={{ '--rotate': `${MEMORY_ROTATIONS[index % MEMORY_ROTATIONS.length]}deg` }}
               >
                 <img className="memory-tape" src={TAPE[index % TAPE.length]} alt="" aria-hidden="true" />
-                <img
-                  className="memory-sticker"
-                  src={MEMORY_STICKERS[index % MEMORY_STICKERS.length]}
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                />
-                <div className="memory-photo">
+                <button
+                  type="button"
+                  className="memory-photo memory-photo--btn"
+                  onClick={() => {
+                    tapHaptic(10)
+                    setLightboxIndex(index)
+                  }}
+                  aria-label={`Open ${memory.title} Polaroid close-up and download option`}
+                >
                   <img
-                    className={memory.imageFit === 'contain' ? 'memory-photo__img--contain' : undefined}
                     src={memory.image}
                     alt={memory.imageAlt}
-                    style={{ objectPosition: memory.imagePosition }}
+                    style={{
+                      objectFit: memory.imageFit || 'cover',
+                      objectPosition: memory.imagePosition || 'center center',
+                    }}
                     loading="lazy"
                   />
-                </div>
+                  <span className="memory-zoom-pill" aria-hidden="true">
+                    View &amp; Save ↗
+                  </span>
+                </button>
                 <figcaption>
-                  <span className="memory-date">{memory.date}</span>
+                  <span className="ldr-track-stamp memory-date">{memory.date}</span>
                   <h3>{memory.title}</h3>
-                  <p>{memory.caption}</p>
+                  {memory.lyric && (
+                    <p className="ldr-epigraph memory-lyric">
+                      “{memory.lyric}” <span className="memory-song">— {memory.song}</span>
+                    </p>
+                  )}
+                  <p className="memory-caption">{memory.caption}</p>
                 </figcaption>
               </figure>
             </div>
           ))}
         </div>
+
+        {mobileMemoryLayout === 'filmstrip' && (
+          <div className="mobile-snap-dots" aria-label="Select Polaroid frame">
+            {memories.map((m, idx) => (
+              <button
+                key={m.title}
+                type="button"
+                aria-label={`Scroll to ${m.title}`}
+                className={`mobile-snap-dot ${idx === activeMemorySlide ? 'is-active' : ''}`}
+                onClick={() => {
+                  tapHaptic(8)
+                  scrollToSnapChild(memoryTrackRef.current, idx)
+                }}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
+      {/* Section 02: High-Contrast Crimson Velvet Reason Flip Cards (Touch-Snap Deck on Phones) */}
       <section className="scrapbook-section" aria-labelledby="reasons-title">
         <span id="reasons" className="scrapbook-anchor" aria-hidden="true"></span>
         <SectionHeading id="reasons-title" {...SECTIONS.reasons} />
 
-        <div className="reason-grid">
+        <div className="mobile-deck-cue">
+          <span className="ldr-track-stamp">
+            NOTE {activeReasonSlide + 1} OF {reasons.length} · SWIPE &amp; TAP TO FLIP
+          </span>
+        </div>
+
+        <div
+          ref={reasonTrackRef}
+          onScroll={(e) => setActiveReasonSlide(computeSnapSlide(e.currentTarget))}
+          className="reason-grid reason-grid--mobile-snap"
+        >
           {reasons.map((reason, index) => {
             const isFlipped = flippedCards.has(index)
 
@@ -460,27 +521,27 @@ const Scrapbook = () => {
                 className={`reason-card${isFlipped ? ' is-flipped' : ''}`}
                 key={reason.front}
                 data-reveal
-                style={{ '--delay': `${index * 60}ms` }}
+                style={{ '--delay': `${index * 50}ms` }}
               >
                 <button
                   type="button"
                   className="reason-card__button"
                   onClick={() => toggleReason(index)}
                   aria-pressed={isFlipped}
-                  aria-label={`${reason.front}. ${isFlipped ? reason.back : 'Reveal the note'}`}
+                  aria-label={`${reason.front}. ${isFlipped ? reason.back : 'Flip card to read note'}`}
                 >
                   <span className="reason-card__inner">
                     <span className="reason-card__face reason-card__front">
-                      <span className="reason-card__icon">
-                        <ReasonIcon name={['smile', 'star', 'heart', 'flower', 'butterfly', 'sparkle'][index % 6]} />
-                      </span>
+                      <span className="reason-card__seal-dot" aria-hidden="true" />
+                      <span className="ldr-track-stamp reason-card__num">LINER NOTE</span>
                       <span className="reason-card__title">{reason.front}</span>
-                      <span className="reason-card__hint">Tap to open</span>
+                      <span className="reason-card__hint">Tap to turn over →</span>
                     </span>
                     <span className="reason-card__face reason-card__back">
-                      <span className="reason-card__quote" aria-hidden="true">“</span>
+                      <span className="reason-card__lyric">“{reason.lyric}”</span>
+                      <span className="reason-card__song">— {reason.song}</span>
                       <span className="reason-card__text">{reason.back}</span>
-                      <span className="reason-card__hint">Tap to close</span>
+                      <span className="reason-card__hint reason-card__hint--back">Tap to close</span>
                     </span>
                   </span>
                 </button>
@@ -488,81 +549,147 @@ const Scrapbook = () => {
             )
           })}
         </div>
+
+        <div className="mobile-snap-dots" aria-label="Select Liner Note card">
+          {reasons.map((r, idx) => (
+            <button
+              key={r.front}
+              type="button"
+              aria-label={`Scroll to ${r.front}`}
+              className={`mobile-snap-dot ${idx === activeReasonSlide ? 'is-active' : ''}`}
+              onClick={() => {
+                tapHaptic(8)
+                scrollToSnapChild(reasonTrackRef.current, idx)
+              }}
+            />
+          ))}
+        </div>
       </section>
 
+      {/* Section 03: Vintage Apothecary Wish Jar */}
       <section className="scrapbook-section scrapbook-section--wish" aria-labelledby="wish-jar-title">
         <span id="wish-jar" className="scrapbook-anchor" aria-hidden="true"></span>
         <SectionHeading id="wish-jar-title" {...SECTIONS.wishJar} />
 
         <div className="wish-layout">
-          <div className={`wish-jar${jarShaking ? ' is-shaking' : ''}`} data-reveal aria-hidden="true">
-            <WishJar drawnCount={drawnCount} isDrawing={wishDrawing} />
+          <div className="wish-jar-wrap" data-reveal>
+            <button
+              type="button"
+              className={`wish-jar-btn${jarShaking ? ' is-shaking' : ''}`}
+              onClick={drawWish}
+              aria-label={SECTIONS.wishJar.ariaLabel}
+              title="Tap jar to draw a wish"
+            >
+              <ApothecaryWishJar />
+            </button>
           </div>
 
-          <div className="wish-panel" data-reveal style={{ '--delay': '120ms' }}>
-            <span className="wish-panel__tape" aria-hidden="true">
-              <img src={TAPE[3]} alt="" />
-            </span>
-
-            <div
-              className={`wish-slip${wishIndex === -1 ? ' wish-slip--empty' : ''}`}
-              key={wishKey}
-              role="group"
-              onPointerDown={handleWishPointerDown}
-              onPointerUp={handleWishPointerUp}
-              onPointerCancel={() => { swipeStart.current = null }}
-              aria-label={wishIndex === -1 ? 'The birthday wish jar is ready' : 'Swipe sideways to draw another wish'}
-            >
-              {wishIndex === -1 ? (
-                'The jar is full of tiny wishes. Shake it to pull one out.'
-              ) : (
-                <>
-                  <span className="wish-slip__quote" aria-hidden="true">“</span>
-                  {wishes[wishIndex]}
-                </>
-              )}
-            </div>
-
-            {drawnCount === wishes.length && (
-              <div className="wish-finale" role="status" aria-live="polite">
-                <span aria-hidden="true">✦ A final wish ✦</span>
-                <p>Happy Birthday, {person.name}! May this year bring you as much joy as you bring to everyone around you.</p>
-                <small>With love, {sender.name}</small>
+          <div className="wish-panel" data-reveal style={{ '--delay': '100ms' }}>
+            {activeWish ? (
+              <div className="wish-slip wish-slip--drawn" key={wishKey}>
+                <span className="ldr-track-stamp wish-slip__badge">
+                  FOLDED WISH {wishPointer + 1} OF {wishes.length}
+                </span>
+                <p className="ldr-epigraph wish-slip__lyric">“{activeWish.lyric}”</p>
+                <span className="ldr-track-stamp wish-slip__song">— {activeWish.song}</span>
+                <p className="wish-slip__text">{activeWish.text}</p>
               </div>
+            ) : (
+              <p className="wish-slip wish-slip--empty">
+                Eight folded parchment wishes wait inside the apothecary jar. Tap the jar or press below to unfold one.
+              </p>
             )}
 
-            <button type="button" className="wish-button" onClick={drawWish} aria-label={SECTIONS.wishJar.ariaLabel}>
+            <button
+              type="button"
+              className="wish-button"
+              onClick={drawWish}
+              aria-label={SECTIONS.wishJar.ariaLabel}
+            >
               {wishButtonLabel}
             </button>
 
-            <span className="wish-count" aria-live="polite" aria-atomic="true">
-              {drawnCount} of {wishes.length} wishes pulled
+            <span className="ldr-track-stamp wish-count">
+              {wishes.length} FOLDED WISHES · BY {sender.name.toUpperCase()}
             </span>
           </div>
         </div>
       </section>
 
+      {/* Section 04: Gold-Foil Scratch-Off Collector Pass */}
+      <section className="scrapbook-section" aria-labelledby="golden-pass-title">
+        <span id="golden-pass" className="scrapbook-anchor" aria-hidden="true"></span>
+        <SectionHeading
+          id="golden-pass-title"
+          kicker={goldenTicket.kicker}
+          title={goldenTicket.title}
+          subtitle={goldenTicket.subtitle}
+        />
+        <div data-reveal>
+          <GoldenTicketScratch />
+        </div>
+      </section>
+
+      {/* Section 05: Interactive Keepsake & Botanical Pinboard */}
       <section className="scrapbook-section" aria-labelledby="sticker-wall-title">
         <span id="sticker-wall" className="scrapbook-anchor" aria-hidden="true"></span>
         <SectionHeading id="sticker-wall-title" {...SECTIONS.stickers} />
 
+        {selectedKeepsake && keepsakeNotes[selectedKeepsake] && (
+          <div className="keepsake-note-banner" role="status" aria-live="polite" data-reveal>
+            <span className="ldr-track-stamp keepsake-note-banner__tag">
+              LINER NOTE · {selectedKeepsake.toUpperCase()}
+            </span>
+            <p className="keepsake-note-banner__text">{keepsakeNotes[selectedKeepsake]}</p>
+          </div>
+        )}
+
         <div className="sticker-wall" data-reveal>
-          {STICKER_WALL.map((sticker, index) => (
-            <figure
-              className="sticker-tile"
-              key={sticker.src}
-              style={{ '--rotate': `${STICKER_ROTATIONS[index % STICKER_ROTATIONS.length]}deg` }}
-            >
-              <img src={sticker.src} alt="" loading="lazy" />
-              <figcaption>{sticker.caption}</figcaption>
-            </figure>
-          ))}
+          {KEEPSAKE_WALL.map((item, idx) => {
+            const isSelected = selectedKeepsake === item.caption
+            return (
+              <button
+                type="button"
+                className={`sticker-tile sticker-tile--btn ${isSelected ? 'is-selected' : ''}`}
+                key={item.caption}
+                onClick={() => {
+                  tapHaptic(8)
+                  setSelectedKeepsake(item.caption)
+                }}
+                aria-pressed={isSelected}
+                style={{ '--tile-tilt': `${idx % 2 === 0 ? -1.1 : 1.1}deg` }}
+              >
+                <span className="sticker-tile__media">
+                  {item.type === 'svg' ? (
+                    item.render()
+                  ) : (
+                    <img src={item.src} alt={item.caption} loading="lazy" />
+                  )}
+                </span>
+                <span className="sticker-tile__caption">{item.caption}</span>
+              </button>
+            )
+          })}
         </div>
       </section>
 
+      <PolaroidLightbox
+        items={memories}
+        index={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onSelectIndex={setLightboxIndex}
+      />
+
       <footer className="scrapbook-footer">
         <p>{scrapbook.footer}</p>
-        <Link to="/" className="scrapbook-footer__link">Back home <span aria-hidden="true">→</span></Link>
+        <div className="scrapbook-footer__actions">
+          <Link to="/" className="scrapbook-footer__link">
+            ← Back to Side A
+          </Link>
+          <Link to="/love-letter" className="scrapbook-footer__link scrapbook-footer__link--ghost">
+            Read Postcards →
+          </Link>
+        </div>
       </footer>
     </main>
   )
